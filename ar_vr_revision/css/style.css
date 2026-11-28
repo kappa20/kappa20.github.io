@@ -72,6 +72,7 @@ ol.board li.me{font-weight:800;color:var(--cyan)}
 .winner ol{text-align:left}
 .confetti{position:fixed;top:-12px;width:9px;height:9px;z-index:30;pointer-events:none;animation:fall linear both}
 .float{position:fixed;top:45%;left:50%;z-index:30;pointer-events:none;white-space:nowrap;font:22px var(--arcade);color:var(--yellow);text-shadow:3px 3px 0 var(--accent),0 0 16px var(--yellow);animation:float 1.2s ease-out both}
+.room{margin:10px 0}.room span{flex:1;min-width:180px}
 .stage{height:260px;perspective:700px;display:grid;place-items:center;overflow:hidden}
 .cube{width:110px;height:110px;position:relative;transform-style:preserve-3d}
 .cube div{position:absolute;inset:0;display:grid;place-items:center;border:2px solid var(--cyan);color:#fff;font-weight:700;background:#7b2cffcc;box-shadow:inset 0 0 22px var(--cyan)}

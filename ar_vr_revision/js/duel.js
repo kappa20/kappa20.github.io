@@ -5,7 +5,9 @@ const PAUSE = 5;  // secondes d'affichage de la correction avant la suite
 let net = null; // session en cours
 
 function leaveDuel() {
+  cloud.unwatchRooms();
   if (!net) return;
+  cloud.hideRoom();
   clearInterval(net.tick); clearTimeout(net.timer); clearTimeout(net.wait);
   const peer = net.peer; net = null;
   if (peer) peer.destroy();
@@ -13,6 +15,7 @@ function leaveDuel() {
 
 function duel(message = "") {
   leaveDuel();
+  cloud.unwatchRooms();
   const code = (location.hash.split("/")[1] || "").toUpperCase();
   app.innerHTML = `<h1>⚔️ Duel en direct</h1>${message ? `<p class="trap">${esc(message)}</p>` : ""}
   <div class="card"><label>Votre pseudo <input id="name" maxlength="16" autocomplete="off"></label></div>
@@ -20,22 +23,35 @@ function duel(message = "") {
     <div class="card"><h3>Créer un salon</h3>
       <p><select id="ch" aria-label="Chapitre">${chapterOptions()}</select></p>
       <p><label>Questions <select id="n"><option>5</option><option selected>10</option><option>20</option><option>30</option></select></label></p>
+      <p><label><input type="checkbox" id="public"> Salon public (visible par tous)</label></p>
       <button class="primary" id="create">Créer</button></div>
     <div class="card"><h3>Rejoindre</h3><p><input id="code" maxlength="5" placeholder="CODE" aria-label="Code du salon" value="${esc(code)}"></p><button class="primary" id="join">Rejoindre</button></div>
-  </div><p class="muted">L'hôte doit garder son onglet ouvert. ${LIMIT} s par question. Dès que tout le monde a répondu, la correction s'affiche puis la question suivante démarre seule. Plus vous répondez vite, plus vous gagnez de points. Certains réseaux (université, entreprise) bloquent le pair à pair : essayez alors le partage de connexion mobile.</p>`;
+  </div>
+  <div class="card"><h3>Salons ouverts</h3><div id="rooms" aria-live="polite"><p class="muted">Recherche…</p></div></div>
+  <p class="muted">Les pseudos et les scores finaux sont enregistrés dans le classement, visible par tous.</p>
+  <p class="muted">L'hôte doit garder son onglet ouvert. ${LIMIT} s par question. Dès que tout le monde a répondu, la correction s'affiche puis la question suivante démarre seule. Plus vous répondez vite, plus vous gagnez de points. Certains réseaux (université, entreprise) bloquent le pair à pair : essayez alors le partage de connexion mobile.</p>`;
   const name = () => $("#name").value.trim().slice(0, 16) || "Joueur";
-  $("#create").onclick = () => host(name(), +$("#ch").value, +$("#n").value);
+  $("#create").onclick = () => host(name(), +$("#ch").value, +$("#n").value, $("#public").checked);
   $("#join").onclick = () => { const c = $("#code").value.trim().toUpperCase(); if (c) join(name(), c); };
+  cloud.watchRooms((list) => {
+    const box = $("#rooms"); if (!box) return;
+    if (!list) return box.innerHTML = `<p class="muted">Liste indisponible. Vous pouvez toujours rejoindre avec un code.</p>`;
+    box.innerHTML = list.length ? list.map(r => `<p class="row room"><button class="primary" data-room="${r.code}">Rejoindre</button>
+      <span><b>${esc(r.host)}</b> · ${r.chapter ? "Ch." + r.chapter : "Tous les chapitres"} · ${r.questions} questions · ${r.players} joueur(s)</span></p>`).join("")
+      : `<p class="muted">Aucun salon public pour le moment. Créez le vôtre !</p>`;
+    box.querySelectorAll("[data-room]").forEach(b => b.onclick = () => join(name(), b.dataset.room));
+  });
 }
 
 const waiting = (text) => { app.innerHTML = `<div class="card"><p>${esc(text)}</p><button id="quit">Annuler</button></div>`; $("#quit").onclick = () => duel(); };
 
 /* ---------- Hôte ---------- */
-function host(name, ch, n) {
+function host(name, ch, n, isPublic) {
   if (typeof Peer === "undefined") return duel("Module réseau non chargé.");
   const code = Array.from({ length: 5 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
   const peer = new Peer(PREFIX + code);
-  const s = net = { isHost: true, peer, code, me: "host", phase: "lobby", i: -1,
+  cloud.unwatchRooms();
+  const s = net = { isHost: true, peer, code, me: "host", isPublic, ch, hostName: name, phase: "lobby", i: -1,
     players: new Map([["host", { name, score: 0, conn: null }]]),
     qs: shuffle(QCM.filter(x => !ch || x.ch === ch)).slice(0, n).map(prepare) };
   waiting("Création du salon…");
@@ -68,11 +84,23 @@ function broadcast(msg) {
   for (const [id, p] of net.players) if (p.conn && p.conn.open) p.conn.send({ ...msg, you: id });
   render({ ...msg, you: "host" });
 }
-function lobby() { broadcast({ type: "lobby", code: net.code, names: [...net.players.values()].map(p => p.name) }); }
+function lobby() {
+  if (net.isPublic) cloud.publishRoom({ code: net.code, host: net.hostName, chapter: net.ch, questions: net.qs.length, players: net.players.size });
+  broadcast({ type: "lobby", code: net.code, names: [...net.players.values()].map(p => p.name) });
+}
 
 function nextQuestion() {
   const s = net; s.i++;
-  if (s.i >= s.qs.length) { s.phase = "end"; return broadcast({ type: "end", board: ranking() }); }
+  cloud.hideRoom(); // partie commencée : le salon n'est plus proposé
+  if (s.i >= s.qs.length) {
+    s.phase = "end";
+    const final = ranking();
+    broadcast({ type: "end", board: final });
+    // Seul l'hôte enregistre, une fois par partie.
+    cloud.saveScores(final.map(p => ({ name: p.name, score: p.score, questions: s.qs.length })))
+      .then(ok => { const el = net === s && $("#saved"); if (el) el.textContent = ok ? "✔ Scores enregistrés dans le classement" : "Scores non enregistrés (service injoignable)."; });
+    return;
+  }
   s.phase = "question"; s.answers = new Map(); s.start = Date.now();
   const x = s.qs[s.i];
   broadcast({ type: "question", i: s.i, total: s.qs.length, text: x.text, options: x.options });
@@ -159,13 +187,13 @@ function render(m) {
     if (mine && mine.points) { burst(40); floatText("+" + Number(mine.points)); }
   } else if (m.type === "end") {
     burst(180);
-    app.innerHTML = `<div class="card winner"><h1>🏆 ${esc(m.board[0].name)} gagne !</h1>${board(m.board, m.you)}</div><button class="primary" id="quit">Nouveau duel</button>`;
+    app.innerHTML = `<div class="card winner"><h1>🏆 ${esc(m.board[0].name)} gagne !</h1>${board(m.board, m.you)}<p class="muted" id="saved"></p></div><div class="row"><button class="primary" id="quit">Nouveau duel</button><a class="btn" href="#classement">Voir le classement</a></div>`;
   }
   const quit = $("#quit"); if (quit) quit.onclick = () => duel();
 }
 
 /* ---------- Routage (chargé en dernier) ---------- */
-const ROUTES = { accueil: home, fiches: () => fiches(), qcm: quiz, flash: () => flash(), dof, duel: () => duel() };
+const ROUTES = { accueil: home, fiches: () => fiches(), qcm: quiz, flash: () => flash(), dof, duel: () => duel(), classement: () => leaderboard() };
 function route() {
   const key = location.hash.slice(1).split("/")[0];
   const name = ROUTES[key] ? key : "accueil";

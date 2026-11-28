@@ -39,6 +39,7 @@ function home() {
     <a class="card" href="#flash"><h3>🃏 Flashcards</h3>Mémorisez les définitions.</a>
     <a class="card" href="#dof"><h3>🧊 3DoF / 6DoF</h3>Manipulez les degrés de liberté.</a>
     <a class="card" href="#duel"><h3>⚔️ Duel en direct</h3>Créez un salon et jouez en temps réel.</a>
+    <a class="card" href="#classement"><h3>🏆 Classement</h3>Les meilleurs scores des duels.</a>
   </div>`;
 }
 
@@ -110,6 +111,20 @@ function flash(ch = 0, onlyUnknown = false) {
     $("#no").onclick = () => mark(false);
   };
   draw();
+}
+
+// Les groupes couvrent des intervalles : un chapitre peut avoir moins de questions que demandé.
+const BOARDS = [["5 questions", 1, 5], ["10 questions", 6, 10], ["20 questions", 11, 20], ["30 questions", 21, 30]];
+async function leaderboard(g = 1) {
+  app.innerHTML = `<h1>🏆 Classement</h1><div class="row chips">${BOARDS.map((b, i) => `<button data-g="${i}" class="${i === g ? "on" : ""}">${b[0]}</button>`).join("")}</div>
+  <div class="card" id="list"><p class="muted">Chargement…</p></div><p class="muted">20 meilleurs scores des duels. Classement amical : les scores ne sont pas vérifiés.</p>`;
+  app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => leaderboard(+b.dataset.g));
+  const list = $("#list");
+  const rows = await cloud.topScores(BOARDS[g][1], BOARDS[g][2]);
+  if (!list.isConnected) return; // l'utilisateur a changé de page
+  list.innerHTML = !rows ? `<p>Classement indisponible pour le moment.</p>`
+    : !rows.length ? `<p>Aucun score dans cette catégorie. Lancez un duel !</p>`
+    : `<ol class="board">${rows.map(r => `<li>${esc(r.name)} — ${Number(r.score)} pts <span class="muted">· ${Number(r.questions)} q. · ${new Date(r.created_at).toLocaleDateString("fr-FR")}</span></li>`).join("")}</ol>`;
 }
 
 function dof() {
