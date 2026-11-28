@@ -1,6 +1,7 @@
 // Duel temps réel en pair à pair (WebRTC via PeerJS). L'hôte fait autorité : questions, chrono, scores.
 const PREFIX = "arvr-duel-kz-";
 const LIMIT = 20; // secondes par question
+const PAUSE = 5;  // secondes d'affichage de la correction avant la suite
 let net = null; // session en cours
 
 function leaveDuel() {
@@ -18,10 +19,10 @@ function duel(message = "") {
   <div class="grid">
     <div class="card"><h3>Créer un salon</h3>
       <p><select id="ch" aria-label="Chapitre">${chapterOptions()}</select></p>
-      <p><label>Questions <select id="n"><option>5</option><option selected>10</option><option>20</option></select></label></p>
+      <p><label>Questions <select id="n"><option>5</option><option selected>10</option><option>20</option><option>30</option></select></label></p>
       <button class="primary" id="create">Créer</button></div>
     <div class="card"><h3>Rejoindre</h3><p><input id="code" maxlength="5" placeholder="CODE" aria-label="Code du salon" value="${esc(code)}"></p><button class="primary" id="join">Rejoindre</button></div>
-  </div><p class="muted">L'hôte doit garder son onglet ouvert. ${LIMIT} s par question ; plus vous répondez vite, plus vous gagnez de points. Certains réseaux (université, entreprise) bloquent le pair à pair : essayez alors le partage de connexion mobile.</p>`;
+  </div><p class="muted">L'hôte doit garder son onglet ouvert. ${LIMIT} s par question. Dès que tout le monde a répondu, la correction s'affiche puis la question suivante démarre seule. Plus vous répondez vite, plus vous gagnez de points. Certains réseaux (université, entreprise) bloquent le pair à pair : essayez alors le partage de connexion mobile.</p>`;
   const name = () => $("#name").value.trim().slice(0, 16) || "Joueur";
   $("#create").onclick = () => host(name(), +$("#ch").value, +$("#n").value);
   $("#join").onclick = () => { const c = $("#code").value.trim().toUpperCase(); if (c) join(name(), c); };
@@ -93,6 +94,7 @@ function reveal() {
   clearTimeout(s.timer); s.phase = "reveal";
   const x = s.qs[s.i];
   broadcast({ type: "reveal", answer: x.answer, why: x.why, board: ranking(), picks: Object.fromEntries(s.answers), last: s.i === s.qs.length - 1 });
+  s.timer = setTimeout(nextQuestion, PAUSE * 1000); // enchaînement automatique
 }
 
 /* ---------- Invité ---------- */
@@ -136,7 +138,7 @@ function render(m) {
     s.tick = setInterval(() => {
       const left = Math.max(0, end - Date.now()), bar = $("#time");
       if (!bar) return clearInterval(s.tick);
-      bar.style.width = left / (LIMIT * 10) + "%"; $("#sec").textContent = Math.ceil(left / 1000);
+      bar.style.width = left / (LIMIT * 10) + "%"; bar.parentElement.classList.toggle("low", left < 5000); $("#sec").textContent = Math.ceil(left / 1000);
     }, 100);
     const buttons = app.querySelectorAll("[data-k]");
     buttons.forEach(b => b.onclick = () => {
@@ -150,10 +152,14 @@ function render(m) {
     app.innerHTML = `<div class="card"><h2>${esc(x.text)}</h2><div class="opts">${x.options.map((o, k) => `<button disabled class="${k === m.answer ? "good" : mine && k === mine.k ? "bad" : ""}">${esc(o)}</button>`).join("")}</div>
       <p><b>${mine ? (mine.points ? "✔ +" + Number(mine.points) + " pts" : "✘ Raté") : "⏱ Pas de réponse"}</b> ${esc(m.why)}</p></div>
       <div class="card"><h3>Classement</h3>${board(m.board, m.you)}</div>
-      <div class="row">${s.isHost ? `<button class="primary" id="next">${m.last ? "Voir le podium" : "Question suivante"}</button>` : `<span>En attente de l'hôte…</span>`}<button id="quit">Quitter</button></div>`;
-    if (s.isHost) $("#next").onclick = nextQuestion;
+      <p class="next">${m.last ? "Podium" : "Question suivante"} dans <b id="count">${PAUSE}</b> s</p><div class="bar drain"><i style="animation-duration:${PAUSE}s"></i></div>
+      <button id="quit">Quitter</button>`;
+    const nextAt = Date.now() + PAUSE * 1000;
+    s.tick = setInterval(() => { const c = $("#count"); if (!c) return clearInterval(s.tick); c.textContent = Math.max(0, Math.ceil((nextAt - Date.now()) / 1000)); }, 200);
+    if (mine && mine.points) { burst(40); floatText("+" + Number(mine.points)); }
   } else if (m.type === "end") {
-    app.innerHTML = `<div class="card"><h1>🏆 ${esc(m.board[0].name)} gagne !</h1>${board(m.board, m.you)}</div><button class="primary" id="quit">Nouveau duel</button>`;
+    burst(180);
+    app.innerHTML = `<div class="card winner"><h1>🏆 ${esc(m.board[0].name)} gagne !</h1>${board(m.board, m.you)}</div><button class="primary" id="quit">Nouveau duel</button>`;
   }
   const quit = $("#quit"); if (quit) quit.onclick = () => duel();
 }

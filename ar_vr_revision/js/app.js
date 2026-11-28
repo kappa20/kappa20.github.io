@@ -10,6 +10,25 @@ const chapterOptions = () => `<option value="0">Tous les chapitres</option>` + C
 // Mélange les options et mémorise l'indice de la bonne réponse.
 const prepare = (item) => { const options = shuffle(item.options); return { ch: item.ch, text: item.text, why: item.why, options, answer: options.indexOf(item.options[0]), src: item.text }; };
 
+// Effets arcade (désactivés si l'utilisateur réduit les animations).
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function burst(n) {
+  if (calm()) return;
+  const colors = ["#ff2bd6", "#00f0ff", "#faff00", "#39ff88", "#ff8a00"];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement("i"); p.className = "confetti";
+    p.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % 5]};animation-delay:${Math.random() * .4}s;animation-duration:${1.2 + Math.random() * 1.4}s;--dx:${Math.random() * 160 - 80}px`;
+    p.onanimationend = () => p.remove();
+    document.body.append(p);
+  }
+}
+function floatText(text) {
+  if (calm()) return;
+  const p = document.createElement("span"); p.className = "float"; p.textContent = text;
+  p.onanimationend = () => p.remove();
+  document.body.append(p);
+}
+
 function home() {
   app.innerHTML = `<h1>Prêt pour le QCM de Réalité Virtuelle ?</h1>
   <p class="muted">5 chapitres résumés, ${QCM.length} questions, ${CARDS.length} flashcards. Commencez par les fiches, testez-vous, puis défiez vos collègues.</p>
@@ -40,7 +59,7 @@ function quiz() {
   $("#redo").onclick = () => run(shuffle(QCM.filter(x => missed.includes(x.text))));
 
   function run(list) {
-    const qs = list.map(prepare); let i = 0, score = 0; const wrong = [];
+    const qs = list.map(prepare); let i = 0, score = 0, streak = 0; const wrong = [];
     const show = () => {
       const x = qs[i];
       app.innerHTML = `<div class="bar"><i style="width:${i / qs.length * 100}%"></i></div>
@@ -52,7 +71,8 @@ function quiz() {
         buttons.forEach(o => o.disabled = true);
         buttons[x.answer].classList.add("good");
         let m = store.get("missed").filter(t => t !== x.src);
-        if (ok) score++; else { b.classList.add("bad"); wrong.push(x); m.push(x.src); }
+        if (ok) { score++; streak++; burst(24); if (streak > 1) floatText("COMBO x" + streak); }
+        else { streak = 0; b.classList.add("bad"); wrong.push(x); m.push(x.src); }
         store.set("missed", m);
         $("#fb").innerHTML = `<p><b>${ok ? "✔ Correct" : "✘ Incorrect"}</b> ${esc(x.why)}</p><button class="primary" id="next">Suivant</button>`;
         $("#next").onclick = () => { ++i < qs.length ? show() : end(); };
@@ -60,6 +80,7 @@ function quiz() {
       });
     };
     const end = () => {
+      if (score / qs.length >= .7) burst(150);
       app.innerHTML = `<div class="card"><h1>${score}/${qs.length} (${Math.round(score / qs.length * 100)} %)</h1><button class="primary" id="again">Nouveau QCM</button></div>` +
         wrong.map(x => `<div class="card"><b>${esc(x.text)}</b><br>✔ ${esc(x.options[x.answer])}<br><span class="muted">${esc(x.why)}</span></div>`).join("");
       $("#again").onclick = quiz;
