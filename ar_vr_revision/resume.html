@@ -6,7 +6,12 @@ body{font:10.5px/1.4 system-ui,"DejaVu Sans",sans-serif;color:#111;margin:0}
 h1{font-size:20px;margin:0 0 2px;color:#312e81}
 h2{break-after:avoid;font-size:15px;background:#312e81;color:#fff;padding:5px 9px;border-radius:6px;margin:14px 0 6px}
 h3{font-size:12px;color:#4338ca;margin:8px 0 3px;break-after:avoid}
-section{break-inside:avoid}
+article+article{break-before:page}h4{font-size:11px;margin:6px 0 2px;color:#0e7490;break-after:avoid}
+table,pre,.chain,.qa,.ideas li{break-inside:avoid}.source{color:#555;margin:0}.num{color:#4338ca;margin-right:4px}
+.def,.keep,.exam{border-left:3px solid #0891b2;background:#ecfeff;padding:4px 8px;margin:5px 0;break-inside:avoid}.keep{border-color:#059669;background:#ecfdf5}.exam{border-color:#d97706;background:#fffbeb}
+.chain{list-style:none;padding:0;margin:4px 0;display:flex;flex-wrap:wrap;gap:4px}.chain li{border:1px solid #c7c9d9;border-radius:5px;padding:1px 7px}.chain li+li::before{content:"→ ";color:#4338ca}
+.ideas{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0;list-style:none}.ideas li{border:1px solid #c7c9d9;border-radius:5px;padding:4px 7px;display:flex;flex-direction:column}
+.qa{margin:4px 0}.qa summary{font-weight:700;list-style:none}.qa p{margin:1px 0}
 table{border-collapse:collapse;width:100%}th,td{border:1px solid #c7c9d9;padding:2.5px 6px;text-align:left;vertical-align:top}th{background:#eef0ff}
 ul{margin:3px 0;padding-left:16px}
 pre{background:#f3f4f6;padding:6px 8px;border-radius:5px;font-size:9.5px;margin:4px 0}
@@ -15,9 +20,8 @@ pre{background:#f3f4f6;padding:6px 8px;border-radius:5px;font-size:9.5px;margin:
 .note{color:#555;margin:0}
 </style></head><body>
 <h1>Réalité Virtuelle / Augmentée — l'essentiel pour le QCM</h1>
-<p class="note">Fiche étudiante non officielle, d'après les chapitres 1 à 5 (cours du Pr. Mohammed AIT DAOUD) et le TD1. Le choix des notions est une estimation, pas le sujet de l'examen.</p>
+<p class="note">Fiche étudiante non officielle, d'après les chapitres 1 à 5 (cours du Pr. Mohammed AIT DAOUD). Le choix des notions est une estimation, pas le sujet de l'examen.</p>
 <div id="root"></div>
-<script src="js/data.js"></script><script src="js/visuals.js"></script>
-<script>document.getElementById("root").innerHTML = FICHES.map(renderFiche).join("");
-document.querySelectorAll("#root h2").forEach(h => { const d = document.createElement("div"); d.style.breakInside = "avoid"; h.before(d); d.append(h, d.nextElementSibling); });</script>
+<script src="js/data.js"></script><script src="js/visuals.js"></script><script src="js/resume.js"></script>
+<script>document.getElementById("root").innerHTML = RESUMES.map(r => `<article>${renderResume(r, true)}</article>`).join("");</script>
 </body></html>

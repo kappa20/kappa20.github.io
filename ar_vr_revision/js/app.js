@@ -31,10 +31,10 @@ function floatText(text) {
 
 function home() {
   app.innerHTML = `<h1>Prêt pour le QCM de Réalité Virtuelle ?</h1>
-  <p class="muted">5 chapitres résumés, ${QCM.length} questions, ${CARDS.length} flashcards. Commencez par les fiches, testez-vous, puis défiez vos collègues.</p>
+  <p class="muted">5 chapitres résumés, ${QCM.length} questions, ${CARDS.length} flashcards. Commencez par les résumés, testez-vous, puis défiez vos collègues.</p>
   <p><a class="btn primary" href="resume.pdf" download="Resume_AR_VR.pdf">⬇ Télécharger le résumé PDF</a></p>
   <div class="grid">
-    <a class="card" href="#fiches"><h3>📚 Fiches visuelles</h3>L'essentiel, schémas et pièges classiques.</a>
+    <a class="card" href="#fiches"><h3>📚 Résumés</h3>Cours résumé, schémas, idées clés et mini-tests.</a>
     <a class="card" href="#qcm"><h3>✅ QCM</h3>Correction immédiate et révision des erreurs.</a>
     <a class="card" href="#flash"><h3>🃏 Flashcards</h3>Mémorisez les définitions.</a>
     <a class="card" href="#dof"><h3>🧊 3DoF / 6DoF</h3>Manipulez les degrés de liberté.</a>
@@ -44,9 +44,13 @@ function home() {
 }
 
 function fiches(ch = 1) {
-  app.innerHTML = `<h1>Fiches</h1><div class="row chips">${CHAPTERS.map(c => `<button data-c="${c.id}" class="${c.id === ch ? "on" : ""}">${c.id}. ${c.short}</button>`).join("")}</div>
-  <article class="card">${renderFiche(FICHES.find(f => f.ch === ch))}</article>`;
-  app.querySelectorAll("[data-c]").forEach(b => b.onclick = () => fiches(+b.dataset.c));
+  const r = RESUMES.find(x => x.ch === ch);
+  app.innerHTML = `<h1>Résumés</h1><div class="row chips">${CHAPTERS.map(c => `<button data-c="${c.id}" class="${c.id === ch ? "on" : ""}">${c.id}. ${c.short}</button>`).join("")}</div>
+  <nav class="card toc" aria-label="Sommaire">${r.sections.map(([title], i) => `<button data-s="s${ch}-${i + 1}">${i + 1}. ${title}</button>`).join("")}</nav>
+  <article class="card resume">${renderResume(r)}</article>`;
+  app.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { fiches(+b.dataset.c); scrollTo(0, 0); });
+  // Défilement sans toucher à l'URL : le hash sert déjà au routage.
+  app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => document.getElementById(b.dataset.s).scrollIntoView({ behavior: calm() ? "auto" : "smooth" }));
 }
 
 function quiz() {

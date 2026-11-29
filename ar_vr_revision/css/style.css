@@ -91,3 +91,29 @@ ol.board li.me{font-weight:800;color:var(--cyan)}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(720deg)}}
 @keyframes float{from{opacity:0;transform:translate(-50%,20px) scale(.5)}30%{opacity:1;transform:translate(-50%,0) scale(1.15)}to{opacity:0;transform:translate(-50%,-90px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Résumés : typographie de lecture (pas de police arcade dans le texte) */
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px 12px}
+.toc button{border:0;box-shadow:none;background:none;text-align:left;padding:4px 0;color:var(--cyan)}
+.toc button:hover:not(:disabled){box-shadow:none;transform:none;text-decoration:underline}
+article.resume{padding:22px clamp(14px,4vw,34px);line-height:1.7;animation:none}
+.resume ul li{animation:none}
+.resume h2{margin:0;font-size:1.5rem}
+.resume .source{color:var(--muted);margin-top:4px}
+.resume h3{font:700 1.25rem/1.4 system-ui,sans-serif;margin:34px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line);color:var(--yellow);scroll-margin-top:110px}
+.resume section{scroll-margin-top:110px}
+.resume h4{margin:18px 0 6px;font-size:1.02rem;color:var(--cyan)}
+.num{display:inline-block;min-width:1.7em;text-align:center;border-radius:6px;background:var(--cyan);color:#06121f;margin-right:6px}
+.def,.keep,.exam{border-left:4px solid var(--cyan);background:#00f0ff14;padding:8px 14px;border-radius:0 10px 10px 0}
+.keep{border-color:var(--ok);background:#39ff8814}
+.exam{border-color:var(--yellow);background:#faff0014}
+.chain{list-style:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:0}
+.chain li{border:2px solid var(--line);background:#2d146688;border-radius:10px;padding:4px 18px;font-weight:700;text-align:center}
+.chain li+li{margin-top:24px;position:relative}
+.chain li+li::before{content:"↓";position:absolute;top:-27px;left:50%;transform:translateX(-50%);color:var(--cyan)}
+.ideas{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;counter-reset:idea}
+.ideas li{counter-increment:idea;border:2px solid var(--line);border-radius:12px;padding:12px;background:#2d146655;display:flex;flex-direction:column}
+.ideas li::before{content:counter(idea);font:16px var(--arcade);color:var(--accent);margin-bottom:6px}
+.qa{border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin:8px 0}
+.qa summary{cursor:pointer;font-weight:600}
+.qa p{margin:8px 0 2px;color:var(--ok)}

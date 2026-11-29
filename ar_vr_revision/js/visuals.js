@@ -40,19 +40,3 @@ const VISUALS = (() => {
     vision: flow("Architecture Vision VR", [["Caméra","acquérir"],["Vision","interpréter"],["Résultat","OPEN, 0.92"],["Communication","transmettre"],["Unity","décider"],["Porte","agir + feedback"]])
   };
 })();
-
-// Rendu d'une fiche (utilisé par le site et resume.html).
-function renderFiche(f) {
-  const ch = CHAPTERS.find(c => c.id === f.ch);
-  let h = `<h2>Chapitre ${ch.id} — ${ch.title}</h2>`;
-  for (const s of f.sections) {
-    h += `<section>`;
-    if (s.h) h += `<h3>${s.h}</h3>`;
-    if (s.visual) h += VISUALS[s.visual];
-    if (s.code) h += `<pre><code>${s.code.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</code></pre>`;
-    if (s.table) h += `<div class="scroll"><table><thead><tr>${s.table[0].map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${s.table.slice(1).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-    if (s.list) h += `<ul>${s.list.map(li=>`<li>${li}</li>`).join("")}</ul>`;
-    h += `</section>`;
-  }
-  return h + `<p class="trap"><b>Piège à éviter :</b> ${f.trap}</p>`;
-}
