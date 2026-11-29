@@ -244,3 +244,46 @@ CARDS.push(
   [4,"Téléportation vs continu","Saut vers une destination / déplacement progressif."],
   [5,"Chaîne Vision–VR","Observer → interpréter → communiquer → décider → agir → informer."]
 );
+
+// Série 3 : questions de cours (définitions, listes et rôles à connaître)
+QCM.push(
+  q(1,"Quelle est la définition de la Réalité Virtuelle ?",["Une expérience dans un environnement numérique simulé, explorable et interactif","L'ajout d'éléments numériques à la scène réelle","La fusion spatiale d'objets réels et numériques","L'affichage d'une image en 3D sur un écran"],"Le réel est largement masqué ou remplacé."),
+  q(1,"Quelle est la définition de la Réalité Augmentée ?",["L'enrichissement de la perception du réel par des éléments numériques","Le remplacement du réel par un monde simulé","Le terme générique de toutes les réalités étendues","La lecture d'une vidéo à 360 degrés"],"Le monde réel reste visible."),
+  q(1,"Que signifie le sigle MR ?",["Mixed Reality (réalité mixte)","Motion Rendering","Modeled Reality","Multiple Resolution"],""),
+  q(1,"Quels sont les trois niveaux d'immersion ?",["Non immersif, semi-immersif, immersif","Faible, moyen, mobile","Visuel, sonore, tactile","AR, MR, VR"],""),
+  q(1,"Lesquels sont les trois types de feedback cités dans le cours ?",["Visuel, sonore, tactile","Local, global, distant","Direct, indirect, continu","Interne, externe, mixte"],""),
+  q(1,"La principale différence entre AR et MR porte sur…",["Le niveau d'intégration et d'interaction entre réel et virtuel","La couleur des objets numériques","La présence obligatoire d'un casque opaque","Le langage de programmation utilisé"],""),
+  q(1,"Quelle affirmation sur la présence est correcte ?",["C'est un ressenti qui peut varier d'un utilisateur à l'autre","C'est une caractéristique technique de l'écran","Elle est identique pour tous avec le même casque","Elle se mesure en hertz"],""),
+
+  q(2,"Que signifie le sigle DoF ?",["Degrees of Freedom (degrés de liberté)","Depth of Field","Device of Focus","Display of Frames"],""),
+  q(2,"Que signifie le sigle FOV ?",["Field of View (champ de vision)","Frame of Video","Focus on Vision","Format of Visualisation"],""),
+  q(2,"Comment définit-on la latence « motion-to-photon » ?",["Le délai entre un mouvement et sa réponse visuelle","Le nombre d'images affichées par seconde","La durée d'autonomie de la batterie","L'angle visible par l'utilisateur"],""),
+  q(2,"En quelle unité s'exprime la fréquence de rafraîchissement ?",["En hertz (Hz)","En pixels","En degrés","En millimètres"],""),
+  q(2,"La résolution d'un écran désigne…",["Le nombre de pixels disponibles","L'étendue angulaire visible","Le délai d'affichage","Le nombre de capteurs"],""),
+  q(2,"La position d'un objet dans un repère 3D répond à la question…",["Où est-il ?","Dans quelle direction est-il tourné ?","Quelle est sa couleur ?","À quelle vitesse est-il affiché ?"],""),
+  q(2,"Qu'appelle-t-on tracking spatial ?",["Le suivi de la position et/ou de l'orientation d'un dispositif ou du corps","L'enregistrement des scores d'une application","La compression des textures","Le calcul des ombres de la scène"],""),
+  q(2,"Quels sont les types de tracking étudiés ?",["Head, controller, hand et eye tracking","Yaw, pitch, roll et pose tracking","Pixel, frame, audio et text tracking","Local, global, réel et virtuel tracking"],""),
+
+  q(3,"Qu'est-ce qu'un moteur 3D temps réel ?",["Un logiciel pour construire, afficher et faire évoluer un monde 3D interactif","Un logiciel réservé au montage de vidéos","Un capteur de mouvement du casque","Un format de fichier pour les modèles 3D"],""),
+  q(3,"Quelles sont les trois propriétés du Transform ?",["Position, Rotation, Scale","Mesh, Material, Texture","Masse, Gravité, Vitesse","Start, Update, Destroy"],""),
+  q(3,"Qu'est-ce qu'une Scene dans Unity ?",["Un espace contenant les GameObjects d'un environnement","Un script exécuté à chaque image","Une image appliquée à une surface","Le casque de l'utilisateur"],""),
+  q(3,"Qu'est-ce qu'un Collider ?",["Une forme utilisée par le moteur pour déterminer les contacts","Un composant qui rend l'objet visible","Une source de lumière en cône","Un fichier de configuration XR"],""),
+  q(3,"Que détermine un Material ?",["L'apparence d'une surface","La masse d'un objet","La position de la caméra","Le fournisseur XR"],""),
+  q(3,"Qu'est-ce que le XR Origin ?",["Le repère qui relie l'espace de tracking à l'espace de la Scene","Un standard d'interface entre applications et runtimes","La première Scene d'un projet","Un composant de physique"],""),
+  q(3,"Quel est le rôle d'un script MonoBehaviour attaché à un GameObject ?",["Lui ajouter un comportement","Remplacer son Transform","Installer le runtime XR","Créer sa texture"],""),
+
+  q(4,"Qu'est-ce qu'un Interactor ?",["Le moyen qui cherche à agir, comme un rayon ou une main virtuelle","L'objet qui peut réagir à l'action","Le composant qui coordonne les interactions","Le panneau d'interface placé dans la scène"],""),
+  q(4,"Qu'est-ce qu'un Interactable ?",["Un objet qui peut réagir à une interaction","Le contrôleur tenu par l'utilisateur","La caméra de l'application","La commande envoyée par un bouton physique"],""),
+  q(4,"Que signifie le sigle XRI ?",["XR Interaction Toolkit","XR Input Interface","XR Image Rendering","XR Internal Runtime"],""),
+  q(4,"Quel est l'ordre de la boucle d'interaction ?",["Perception → intention → action → réponse → feedback","Action → perception → feedback → intention → réponse","Intention → feedback → action → perception → réponse","Réponse → action → intention → feedback → perception"],""),
+  q(4,"Comment définit-on l'événement Hover ?",["La détection de l'objet comme cible possible","La saisie effective de l'objet","L'utilisation de l'objet tenu","La suppression de l'objet"],""),
+  q(4,"Que désigne la cybersickness ?",["Des symptômes d'inconfort : nausée, fatigue, vertige","Un virus informatique touchant les casques","Une perte du signal réseau","Une erreur de compilation Unity"],""),
+  q(4,"Qu'est-ce que le hand tracking ?",["L'estimation de la pose des mains et parfois des gestes","La mesure de la direction des yeux","Le suivi du casque dans la pièce","La vibration d'un contrôleur"],""),
+
+  q(5,"Quel est le principe de répartition des rôles Vision–VR ?",["La Vision observe et interprète ; Unity décide et agit","Unity observe et interprète ; la Vision décide et agit","La caméra décide et la Vision anime","La communication interprète et la caméra agit"],""),
+  q(5,"Qu'est-ce qu'une boîte englobante (bounding box) ?",["Une région rectangulaire associée à un objet détecté","La probabilité exacte qu'un geste soit correct","Un format d'échange de messages","La zone de jeu d'un casque"],""),
+  q(5,"Qu'est-ce qu'une API ?",["Une interface définie pour exposer ou demander des informations","Un capteur de profondeur","Une image brute","Un composant d'animation"],""),
+  q(5,"Qu'est-ce qu'un socket ?",["Un canal d'échange entre processus ou machines","Un fichier image","Un score de reconnaissance","Un repère de coordonnées 3D"],""),
+  q(5,"Que signifient des coordonnées normalisées ?",["Des valeurs entre 0 et 1, en proportion de l'image","Des valeurs exprimées en mètres réels","Des valeurs toujours exprimées en pixels","Des valeurs arrondies à l'entier"],""),
+  q(5,"Quel champ d'un message indique le moment de l'observation ?",["timestamp_ms","gesture","confidence","object"],"")
+);
