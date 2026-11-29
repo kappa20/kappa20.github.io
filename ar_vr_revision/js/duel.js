@@ -1,5 +1,4 @@
-// Duel temps réel en pair à pair (WebRTC via PeerJS). L'hôte fait autorité : questions, chrono, scores.
-const PREFIX = "arvr-duel-kz-";
+// Duel temps réel via Supabase Realtime. L'hôte fait autorité : questions, chrono, scores.
 const LIMIT = 20; // secondes par question
 const PAUSE = 5;  // secondes d'affichage de la correction avant la suite
 let net = null; // session en cours
@@ -8,9 +7,9 @@ function leaveDuel() {
   cloud.unwatchRooms();
   if (!net) return;
   cloud.hideRoom();
-  clearInterval(net.tick); clearTimeout(net.timer); clearTimeout(net.wait);
-  const peer = net.peer; net = null;
-  if (peer) peer.destroy();
+  clearInterval(net.tick); clearTimeout(net.timer); clearTimeout(net.wait); clearInterval(net.retry);
+  const room = net.room; net = null;
+  if (room) room.close();
 }
 
 function duel(message = "") {
@@ -29,7 +28,7 @@ function duel(message = "") {
   </div>
   <div class="card"><h3>Salons ouverts</h3><div id="rooms" aria-live="polite"><p class="muted">Recherche…</p></div></div>
   <p class="muted">Les pseudos et les scores finaux sont enregistrés dans le classement, visible par tous.</p>
-  <p class="muted">L'hôte doit garder son onglet ouvert. ${LIMIT} s par question. Dès que tout le monde a répondu, la correction s'affiche puis la question suivante démarre seule. Plus vous répondez vite, plus vous gagnez de points. Certains réseaux (université, entreprise) bloquent le pair à pair : essayez alors le partage de connexion mobile.</p>`;
+  <p class="muted">L'hôte doit garder son onglet ouvert. ${LIMIT} s par question. Dès que tout le monde a répondu, la correction s'affiche puis la question suivante démarre seule. Plus vous répondez vite, plus vous gagnez de points.</p>`;
   const name = () => $("#name").value.trim().slice(0, 16) || "Joueur";
   $("#create").onclick = () => host(name(), +$("#ch").value, +$("#n").value, $("#public").checked);
   $("#join").onclick = () => { const c = $("#code").value.trim().toUpperCase(); if (c) join(name(), c); };
@@ -47,41 +46,38 @@ const waiting = (text) => { app.innerHTML = `<div class="card"><p>${esc(text)}</
 
 /* ---------- Hôte ---------- */
 function host(name, ch, n, isPublic) {
-  if (typeof Peer === "undefined") return duel("Module réseau non chargé.");
   const code = Array.from({ length: 5 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
-  const peer = new Peer(PREFIX + code);
   cloud.unwatchRooms();
-  const s = net = { isHost: true, peer, code, me: "host", isPublic, ch, hostName: name, phase: "lobby", i: -1,
-    players: new Map([["host", { name, score: 0, conn: null }]]),
+  const s = net = { isHost: true, code, me: "host", isPublic, ch, hostName: name, phase: "lobby", i: -1,
+    players: new Map([["host", { name, score: 0 }]]),
     qs: shuffle(QCM.filter(x => !ch || x.ch === ch)).slice(0, n).map(prepare) };
   waiting("Création du salon…");
   s.wait = setTimeout(() => { if (net === s && !s.ready) duel("Serveur de mise en relation injoignable."); }, 15000);
-  peer.on("open", () => { if (net !== s) return; s.ready = true; lobby(); });
-  peer.on("error", (e) => { if (net === s && !s.ready) duel("Impossible de créer le salon (" + e.type + "). Réessayez."); });
-  peer.on("disconnected", () => { if (net === s && !peer.destroyed) peer.reconnect(); });
-  peer.on("connection", (conn) => {
-    conn.on("data", (m) => {
-      if (net !== s || !m) return;
+  s.room = cloud.openRoom(code, "host", {
+    onReady() { if (net !== s || s.ready) return; s.ready = true; lobby(); },
+    onMessage(m) {
+      if (net !== s || typeof m.from !== "string" || m.from === "host") return;
       if (m.type === "hello") {
-        if (s.phase !== "lobby") return conn.send({ type: "refused", reason: "La partie a déjà commencé." });
+        if (s.players.has(m.from)) return lobby();
+        if (s.phase !== "lobby") return s.room.send({ type: "refused", to: m.from, reason: "La partie a déjà commencé." });
         const taken = [...s.players.values()].map(p => p.name);
         const base = String(m.name || "Joueur").slice(0, 16); let nm = base, k = 2;
         while (taken.includes(nm)) nm = base + " " + k++;
-        s.players.set(conn.peer, { name: nm, score: 0, conn });
+        s.players.set(m.from, { name: nm, score: 0 });
         lobby();
-      } else if (m.type === "answer" && m.i === s.i) record(conn.peer, m.k);
-    });
-    const gone = () => {
-      if (net !== s || !s.players.delete(conn.peer)) return;
+      } else if (m.type === "answer" && m.i === s.i) record(m.from, m.k);
+    },
+    onLeave(id) {
+      if (net !== s || !s.players.delete(id)) return;
       if (s.phase === "lobby") lobby(); else if (s.phase === "question") maybeReveal();
-    };
-    conn.on("close", gone); conn.on("error", gone);
+    }
   });
+  if (!s.room) duel("Module réseau non chargé.");
 }
 
 const ranking = () => [...net.players].map(([id, p]) => ({ id, name: p.name, score: p.score })).sort((a, b) => b.score - a.score);
 function broadcast(msg) {
-  for (const [id, p] of net.players) if (p.conn && p.conn.open) p.conn.send({ ...msg, you: id });
+  net.room.send({ ...msg, ids: [...net.players.keys()] });
   render({ ...msg, you: "host" });
 }
 function lobby() {
@@ -127,20 +123,30 @@ function reveal() {
 
 /* ---------- Invité ---------- */
 function join(name, code) {
-  if (typeof Peer === "undefined") return duel("Module réseau non chargé.");
-  const peer = new Peer();
-  const s = net = { isHost: false, peer, code };
+  const id = Math.random().toString(36).slice(2, 10);
+  const s = net = { isHost: false, code, id };
   waiting("Connexion au salon " + code + "…");
   const fail = (text) => { if (net === s) duel(text); };
-  s.wait = setTimeout(() => fail("Connexion impossible. Vérifiez le code ou changez de réseau."), 15000);
-  peer.on("error", (e) => fail(e.type === "peer-unavailable" ? "Salon introuvable : vérifiez le code." : "Erreur réseau (" + e.type + ")."));
-  peer.on("open", () => {
-    if (net !== s) return;
-    const conn = s.conn = peer.connect(PREFIX + code, { reliable: true });
-    conn.on("open", () => { clearTimeout(s.wait); conn.send({ type: "hello", name }); });
-    conn.on("data", (m) => { if (net !== s) return; m.type === "refused" ? fail(m.reason) : render(m); });
-    conn.on("close", () => { if (net === s && s.phase !== "end") fail("L'hôte a quitté la partie."); });
+  s.wait = setTimeout(() => fail("Salon introuvable ou serveur injoignable."), 15000);
+  const hello = () => s.room.send({ type: "hello", from: id, name });
+  s.room = cloud.openRoom(code, id, {
+    onReady() {
+      if (net !== s) return;
+      hello();
+      // L'hôte n'est peut-être pas encore visible : on réessaie jusqu'à être admis.
+      clearInterval(s.retry);
+      s.retry = setInterval(() => { if (net !== s || s.joined) clearInterval(s.retry); else hello(); }, 2000);
+    },
+    onMessage(m) {
+      if (net !== s) return;
+      if (m.type === "refused") { if (m.to === id) fail(m.reason); return; }
+      if (!Array.isArray(m.ids) || !m.ids.includes(id)) return;
+      s.joined = true; clearTimeout(s.wait);
+      render({ ...m, you: id });
+    },
+    onLeave(key) { if (key === "host" && s.phase !== "end") fail("L'hôte a quitté la partie."); }
   });
+  if (!s.room) fail("Module réseau non chargé.");
 }
 
 /* ---------- Affichage commun ---------- */
@@ -173,7 +179,7 @@ function render(m) {
       s.picked = +b.dataset.k;
       buttons.forEach(o => o.disabled = true); b.classList.add("picked");
       $("#fb").textContent = "Réponse envoyée, en attente des autres…";
-      if (s.isHost) record("host", s.picked); else s.conn.send({ type: "answer", i: m.i, k: s.picked });
+      if (s.isHost) record("host", s.picked); else s.room.send({ type: "answer", from: s.id, i: m.i, k: s.picked });
     });
   } else if (m.type === "reveal") {
     const x = s.question, mine = m.picks[m.you];

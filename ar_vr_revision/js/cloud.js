@@ -1,4 +1,5 @@
-// Supabase : classement enregistré (table "scores") et salons publics (Realtime Presence).
+// Supabase : classement enregistré (table "scores"), salons publics (Realtime Presence)
+// et messages du duel (Realtime Broadcast).
 // La clé "publishable" est faite pour être publique ; les droits sont limités par les règles RLS.
 const cloud = (() => {
   const URL_ = "https://duhrnhjxkglwbhkkjyie.supabase.co";
@@ -28,6 +29,27 @@ const cloud = (() => {
     unwatchRooms() { listener = null; },
     publishRoom(room) { mine = room; connect(); if (ready) channel.track(room); },
     hideRoom() { if (!mine) return; mine = null; if (ready) channel.untrack(); },
+    // Canal d'une partie. id vaut "host" pour l'hôte. Les messages passent par le serveur
+    // (WebSocket), donc pas de connexion directe entre joueurs à établir.
+    openRoom(code, id, { onReady, onMessage, onLeave }) {
+      if (!db) return null;
+      const ch = db.channel("arvr-duel-" + code, { config: { presence: { key: id } } });
+      let closed = false;
+      const has = (key) => Boolean(ch.presenceState()[key]);
+      ch.on("broadcast", { event: "msg" }, ({ payload }) => { if (!closed && payload) onMessage(payload); })
+        // Délai de grâce : une brève coupure ne doit pas exclure un joueur.
+        .on("presence", { event: "leave" }, ({ key }) => setTimeout(() => { if (!closed && !has(key)) onLeave(key); }, 5000))
+        .subscribe(async (status) => {
+          if (closed || status !== "SUBSCRIBED") return;
+          await ch.track({ id });
+          if (!closed) onReady();
+        });
+      return {
+        has,
+        send(payload) { if (!closed) ch.send({ type: "broadcast", event: "msg", payload }); },
+        close() { closed = true; db.removeChannel(ch); }
+      };
+    },
     async saveScores(rows) {
       if (!db) return false;
       const { error } = await db.from("scores").insert(rows);
