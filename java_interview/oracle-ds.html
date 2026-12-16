@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oracle DS Interview Prep - Java</title>
+<meta name="claude:search" content="Study site for a data structures technical interview. Twenty easy and medium problems (arrays, linked lists, trees, stacks, queues, heap) with Java solutions commented line by line, an oral script for each, complexity, and a final cheat sheet of techniques. Sidebar navigation with progress checkboxes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#5b6573;--ac:#c74634;--bd:#e1e5ea;--code:#0f172a;--cm:#7dd3a8;--kw:#e2e8f0}
+@media(prefers-color-scheme:dark){:root{--bg:#10141a;--card:#181d25;--tx:#e8ecf1;--mut:#9aa6b5;--ac:#ff7a66;--bd:#2a313c}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{display:flex;min-height:100vh}
+nav{width:270px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;padding:16px;border-right:1px solid var(--bd);background:var(--card)}
+nav h1{font-size:16px;margin:0 0 4px;color:var(--ac)}
+nav .pg{font-size:12px;color:var(--mut);margin-bottom:10px}
+nav h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:14px 0 4px}
+nav a{display:flex;gap:6px;align-items:center;padding:5px 6px;border-radius:6px;color:var(--tx);text-decoration:none;font-size:13px;cursor:pointer}
+nav a:hover{background:var(--bg)}
+nav a.on{background:var(--ac);color:#fff}
+main{flex:1;min-width:0;padding:24px;max-width:960px}
+@media(max-width:800px){pre{white-space:pre-wrap;word-break:break-word;font-size:11.5px}table{font-size:12px}th,td{padding:5px}.wrap{display:block}nav{position:static;width:auto;height:auto;max-height:240px}main{padding:14px}}
+</style>
+<div class="wrap">
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<style>
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:16px}
+h2{margin:0 0 6px;font-size:22px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mut)}
+.tag.t{border-color:var(--ac);color:var(--ac)}
+h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+pre{background:var(--code);color:var(--kw);padding:14px;border-radius:8px;overflow:auto;font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:0}
+pre .c{color:var(--cm)}
+.say{border-left:4px solid var(--ac);padding:8px 14px;background:var(--bg);border-radius:0 8px 8px 0;font-style:italic}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{font:inherit;padding:5px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button:hover{border-color:var(--ac)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--bd);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--bg)}
+ul{margin:6px 0;padding-left:20px}
+summary{cursor:pointer;color:var(--ac)}
+.viz{border:1px solid var(--bd);border-radius:10px;padding:12px}
+.viz .stage{overflow-x:auto;padding:4px 0}
+.viz svg{display:block;max-width:100%;height:auto;font:14px ui-monospace,Menlo,Consolas,monospace}
+.viz .box{fill:var(--card);stroke:var(--bd);stroke-width:1.5}
+.viz .box.on{fill:var(--ac);stroke:var(--ac)}
+.viz .box.mark{stroke:var(--ac);stroke-width:2.5}
+.viz .box.done{fill:var(--bg)}
+.viz text{fill:var(--tx);text-anchor:middle;dominant-baseline:central}
+.viz text.on{fill:#fff;font-weight:700}
+.viz text.lbl{fill:var(--mut);font-size:11px}
+.viz text.head{fill:var(--mut);font-size:12px;text-anchor:start}
+.viz .arrow{stroke:var(--bd);stroke-width:1.5;fill:none}
+.viz .arrow.on{stroke:var(--ac);stroke-width:2.5}
+.viz .note{min-height:3.2em;margin:8px 0;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace}
+button:disabled{opacity:.4;cursor:default}
+</style>
+<script>
+const P=[
+{g:"Arrays",id:"a1",t:"Left Rotation",tech:"Index math with modulo",
+idea:"Rotate left by d. Instead of moving elements d times, compute where each element comes from: new[i] = old[(i+d) % n].",
+code:`public static List<Integer> rotateLeft(int d, List<Integer> arr) {
+    int n = arr.size();                        // n = number of elements
+    d = d % n;                                 // rotating n times gives the same array, so keep only the remainder
+    List<Integer> result = new ArrayList<>();  // new list that will hold the rotated array
+    for (int i = 0; i < n; i++) {              // fill every position of the new array
+        result.add(arr.get((i + d) % n));      // position i takes the element d steps ahead; % n wraps around the end
+    }
+    return result;                             // return the rotated list
+}`,
+say:"The brute force is to shift the array one step, d times, which is O(n times d). Instead I notice that after a left rotation by d, the element at index i of the new array is the element at index i plus d of the old array, wrapping around with modulo n. So I reduce d with d mod n, build a new list, and fill each position with arr at (i plus d) mod n. One pass, O(n) time and O(n) space. If he asks for O(1) space, I can do it in place with the three-reversals trick: reverse the first d, reverse the rest, then reverse everything.",
+tc:"Time O(n) | Space O(n)"},
+{g:"Arrays",id:"a2",t:"Sparse Arrays",tech:"HashMap frequency counting",
+idea:"Count how many times each query string appears. Count once into a map, then answer each query in O(1).",
+code:`public static List<Integer> matchingStrings(List<String> strings, List<String> queries) {
+    Map<String, Integer> freq = new HashMap<>();           // map: string -> how many times it appears
+    for (String s : strings) {                             // go through every input string once
+        freq.put(s, freq.getOrDefault(s, 0) + 1);          // current count (0 if new) plus one
+    }
+    List<Integer> res = new ArrayList<>();                 // answers, in query order
+    for (String q : queries) {                             // go through every query
+        res.add(freq.getOrDefault(q, 0));                  // look up the count; 0 if the string never appeared
+    }
+    return res;                                            // one count per query
+}`,
+say:"The naive way scans the whole strings list for every query, which is O(n times q). Better: I build a HashMap from string to frequency in one pass, then each query is a constant-time lookup. I use getOrDefault so missing keys return zero. Total time is O(n plus q), space O(n). This is the general pattern whenever I hear 'how many times' or 'does it exist': reach for a hash map.",
+tc:"Time O(n + q) | Space O(n)"},
+{g:"Arrays",id:"a3",t:"2D Array - DS (Hourglass)",tech:"Fixed-size window on a 2D grid",
+idea:"6x6 grid, find the max hourglass sum. Only 16 possible top-left corners (rows 0-3, cols 0-3). Try each one.",
+code:`public static int hourglassSum(List<List<Integer>> arr) {
+    int max = Integer.MIN_VALUE;                          // start lower than any possible sum (values can be negative)
+    for (int r = 0; r <= 3; r++) {                        // top row of the hourglass: only 0..3 so it fits in 6 rows
+        for (int c = 0; c <= 3; c++) {                    // left column of the hourglass: only 0..3 so it fits in 6 columns
+            int sum = arr.get(r).get(c)                   // top-left
+                    + arr.get(r).get(c + 1)               // top-middle
+                    + arr.get(r).get(c + 2)               // top-right
+                    + arr.get(r + 1).get(c + 1)           // center
+                    + arr.get(r + 2).get(c)               // bottom-left
+                    + arr.get(r + 2).get(c + 1)           // bottom-middle
+                    + arr.get(r + 2).get(c + 2);          // bottom-right
+            max = Math.max(max, sum);                     // keep the best sum seen so far
+        }
+    }
+    return max;                                           // largest hourglass sum
+}`,
+say:"An hourglass is 7 cells: three on top, one in the middle, three on the bottom. On a 6 by 6 grid, the top-left corner can only be in rows 0 to 3 and columns 0 to 3, so there are 16 hourglasses. I loop over those corners, add the 7 cells with fixed offsets, and track the maximum. I start the maximum at Integer.MIN_VALUE, because all sums can be negative, so starting at zero would be a bug. Time is constant for a fixed grid, in general O(rows times cols).",
+tc:"Time O(R*C) | Space O(1)"},
+
+{g:"Linked Lists",id:"l1",t:"Reverse a Linked List",tech:"Three pointers: prev / curr / next",
+idea:"Walk the list and flip each node's next pointer to point backwards. Save next BEFORE you overwrite it.",
+code:`static SinglyLinkedListNode reverse(SinglyLinkedListNode head) {
+    SinglyLinkedListNode prev = null;      // prev = the already-reversed part (starts empty)
+    SinglyLinkedListNode curr = head;      // curr = the node we are processing now
+    while (curr != null) {                 // until we walk off the end of the list
+        SinglyLinkedListNode next = curr.next;  // 1) save the next node, otherwise we lose the rest of the list
+        curr.next = prev;                  // 2) flip the pointer so curr points backwards
+        prev = curr;                       // 3) move prev forward to curr
+        curr = next;                       // 4) move curr forward to the saved node
+    }
+    return prev;                           // prev is the new head (curr is null here)
+}`,
+say:"I use three pointers: prev, curr, and next. Prev starts as null because the new tail must point to null. In each loop step I first save curr dot next, because I am about to overwrite it. Then I point curr back to prev, move prev to curr, and move curr to the saved next. When curr becomes null, prev is the new head. O(n) time, O(1) space. A recursive version exists but uses O(n) stack space, so I prefer the iterative one.",
+tc:"Time O(n) | Space O(1)"},
+{g:"Linked Lists",id:"l2",t:"Cycle Detection",tech:"Fast and slow pointers (Floyd)",
+idea:"Slow moves 1 step, fast moves 2. If there is a cycle they must meet; if not, fast hits null.",
+code:`static boolean hasCycle(SinglyLinkedListNode head) {
+    SinglyLinkedListNode slow = head;          // tortoise: moves 1 step at a time
+    SinglyLinkedListNode fast = head;          // hare: moves 2 steps at a time
+    while (fast != null && fast.next != null) {  // if fast reaches the end, there is no cycle (check both to avoid NullPointer)
+        slow = slow.next;                      // slow moves one node
+        fast = fast.next.next;                 // fast moves two nodes
+        if (slow == fast) {                    // they are on the same node: they met inside a cycle
+            return true;                       // cycle found
+        }
+    }
+    return false;                              // fast reached null: the list ends, no cycle
+}`,
+say:"The simple solution stores visited nodes in a HashSet, but that costs O(n) memory. Floyd's algorithm uses two pointers, slow moving one step and fast moving two. If there is a cycle, fast eventually laps slow and they meet, because the gap between them shrinks by one each step. If there is no cycle, fast reaches null first. O(n) time and O(1) space. I check fast and fast dot next for null to avoid a NullPointerException.",
+tc:"Time O(n) | Space O(1)"},
+{g:"Linked Lists",id:"l3",t:"Merge Two Sorted Lists",tech:"Dummy head node",
+idea:"Compare heads, attach the smaller one, advance. A dummy node avoids special-casing the first node.",
+code:`static SinglyLinkedListNode mergeLists(SinglyLinkedListNode a, SinglyLinkedListNode b) {
+    SinglyLinkedListNode dummy = new SinglyLinkedListNode(0);  // fake first node so we never handle an empty result specially
+    SinglyLinkedListNode tail = dummy;         // tail = last node of the merged list so far
+    while (a != null && b != null) {           // while both lists still have nodes
+        if (a.data <= b.data) {                // a's node is smaller (or equal)
+            tail.next = a;                     // attach it to the merged list
+            a = a.next;                        // advance list a
+        } else {                               // b's node is smaller
+            tail.next = b;                     // attach it to the merged list
+            b = b.next;                        // advance list b
+        }
+        tail = tail.next;                      // move tail to the node we just attached
+    }
+    tail.next = (a != null) ? a : b;           // one list is empty: attach the rest of the other one (already sorted)
+    return dummy.next;                         // skip the dummy: real head is the next node
+}`,
+say:"Both lists are sorted, so the smallest remaining element is always at one of the two heads. I create a dummy node so I do not need special code for the first node, and keep a tail pointer. While both lists have nodes, I attach the smaller head to the tail and advance that list. When one list runs out, I attach the remainder of the other, since it is already sorted. I return dummy dot next. O(n plus m) time, O(1) extra space because I reuse the existing nodes.",
+tc:"Time O(n+m) | Space O(1)"},
+{g:"Linked Lists",id:"l4",t:"Find Merge Point of Two Lists",tech:"Two pointers that switch lists",
+idea:"Each pointer walks its list, then continues on the other list. Both walk the same total distance, so they meet at the merge node.",
+code:`static int findMergeNode(SinglyLinkedListNode head1, SinglyLinkedListNode head2) {
+    SinglyLinkedListNode p1 = head1;               // pointer walking list 1
+    SinglyLinkedListNode p2 = head2;               // pointer walking list 2
+    while (p1 != p2) {                             // stop when both point to the same node (merge node)
+        p1 = (p1 == null) ? head2 : p1.next;       // at the end of list 1, jump to the start of list 2
+        p2 = (p2 == null) ? head1 : p2.next;       // at the end of list 2, jump to the start of list 1
+    }
+    return p1.data;                                // both pointers are on the merge node
+}`,
+say:"Brute force compares every node of one list with every node of the other, O(n times m), or I store one list in a HashSet for O(n) memory. The elegant way: two pointers, one per list. When a pointer reaches the end of its list, it jumps to the head of the other list. Both pointers then travel exactly length A plus length B, so they line up and meet at the merge node. If the lists never merge, both become null together. O(n plus m) time, O(1) space.",
+tc:"Time O(n+m) | Space O(1)"},
+{g:"Linked Lists",id:"l5",t:"Insert a Node at a Specific Position",tech:"Pointer surgery (link new node first)",
+idea:"Walk to the node BEFORE the position, then: new.next = prev.next; prev.next = new. Order matters.",
+code:`static SinglyLinkedListNode insertNodeAtPosition(SinglyLinkedListNode head, int data, int position) {
+    SinglyLinkedListNode node = new SinglyLinkedListNode(data);  // create the new node
+    if (position == 0) {                      // inserting at the head is a special case
+        node.next = head;                     // new node points to the old head
+        return node;                          // new node becomes the head
+    }
+    SinglyLinkedListNode curr = head;         // start walking from the head
+    for (int i = 0; i < position - 1; i++) {  // stop at the node just BEFORE the target position
+        curr = curr.next;                     // move one node forward
+    }
+    node.next = curr.next;                    // 1) new node points to the node that was at the position
+    curr.next = node;                         // 2) previous node points to the new node
+    return head;                              // head is unchanged
+}`,
+say:"To insert at a position I need the node just before it. I walk position minus one steps. Then I do two pointer updates and the order matters: first the new node's next takes curr's next, so I do not lose the rest of the list, then curr's next points to the new node. If the position is zero, the head changes, so I handle it separately. O(n) time, O(1) space.",
+tc:"Time O(n) | Space O(1)"},
+{g:"Linked Lists",id:"l6",t:"Delete Duplicates from a Sorted List",tech:"Single pass comparing neighbors",
+idea:"List is sorted so duplicates are adjacent. If curr.data equals next.data, skip the next node.",
+code:`static SinglyLinkedListNode removeDuplicates(SinglyLinkedListNode head) {
+    SinglyLinkedListNode curr = head;             // start at the head
+    while (curr != null && curr.next != null) {   // need both curr and a next node to compare
+        if (curr.data == curr.next.data) {        // next node is a duplicate of curr
+            curr.next = curr.next.next;           // unlink it; stay on curr in case there are more duplicates
+        } else {                                  // values differ
+            curr = curr.next;                     // safe to move forward
+        }
+    }
+    return head;                                  // head never changes because the first node is always kept
+}`,
+say:"Because the list is sorted, equal values are always next to each other, so I never need a HashSet. I walk with one pointer and compare the current node to the next one. If they are equal, I skip the next node by linking curr to curr dot next dot next, and I do not move forward yet, since there may be a third duplicate. Otherwise I move forward. O(n) time, O(1) space.",
+tc:"Time O(n) | Space O(1)"},
+
+{g:"Trees",id:"t1",t:"Tree Traversals (Inorder, Preorder, Postorder)",tech:"Recursion: visit order",
+idea:"All three are the same recursion. Only the position of the print line changes. Inorder on a BST gives sorted output.",
+code:`public static void inOrder(Node root) {
+    if (root == null) return;               // base case: empty subtree, nothing to do
+    inOrder(root.left);                     // 1) go through the whole left subtree first
+    System.out.print(root.data + " ");      // 2) then visit the current node (INORDER: left, root, right)
+    inOrder(root.right);                    // 3) then go through the right subtree
+}
+// PREORDER: move the print line BEFORE both recursive calls  (root, left, right)
+// POSTORDER: move the print line AFTER both recursive calls  (left, right, root)`,
+say:"Tree traversal is recursion on three things: left subtree, current node, right subtree. The only difference between the three is when I process the node. Inorder is left, root, right, and on a binary search tree it prints values in sorted order. Preorder is root first, useful to copy a tree. Postorder is root last, useful to delete a tree or compute heights. All are O(n) time, and O(h) stack space where h is the height of the tree.",
+tc:"Time O(n) | Space O(h)"},
+{g:"Trees",id:"t2",t:"Height of a Binary Tree",tech:"Recursion that returns a value",
+idea:"height(node) = 1 + max(height(left), height(right)). Null returns -1 here because HackerRank counts edges.",
+code:`public static int height(Node root) {
+    if (root == null) return -1;                         // empty tree: -1 so a single node gets height 0 (counting edges)
+    int left = height(root.left);                        // height of the left subtree
+    int right = height(root.right);                      // height of the right subtree
+    return 1 + Math.max(left, right);                    // the taller side plus the edge to the current node
+}`,
+say:"The height of a node is one plus the height of its taller child. So I recurse on left and right, take the maximum, and add one. For the base case, HackerRank defines height in edges, so a null tree returns minus one and a single node returns zero. If the interviewer counts nodes instead, null returns zero. I should ask which definition he wants. O(n) time, O(h) space.",
+tc:"Time O(n) | Space O(h)"},
+{g:"Trees",id:"t3",t:"Level Order Traversal",tech:"BFS with a Queue",
+idea:"Visit level by level. Poll a node, print it, add its children to the queue.",
+code:`public static void levelOrder(Node root) {
+    if (root == null) return;                       // nothing to print for an empty tree
+    Queue<Node> queue = new LinkedList<>();         // queue = first in, first out: gives us level by level order
+    queue.add(root);                                // start with the root
+    while (!queue.isEmpty()) {                      // while there are nodes waiting to be visited
+        Node cur = queue.poll();                    // take the oldest node from the front
+        System.out.print(cur.data + " ");           // visit it
+        if (cur.left != null) queue.add(cur.left);  // add the left child to the back of the queue
+        if (cur.right != null) queue.add(cur.right);// add the right child to the back of the queue
+    }
+}`,
+say:"Level order is breadth first search, so I use a queue. I add the root, then loop: take the front node, print it, and add its left and right children to the back. Because a queue is first in first out, all nodes of one level are processed before the next level. O(n) time and O(w) space where w is the maximum width of the tree. If he needs the levels separated, I take queue size at the start of each loop and process exactly that many nodes.",
+tc:"Time O(n) | Space O(w)"},
+{g:"Trees",id:"t4",t:"Tree: Top View",tech:"BFS + horizontal distance (TreeMap)",
+idea:"Give each node a horizontal distance (root 0, left -1, right +1). First node seen at each distance in BFS is the top view.",
+code:`static class Pair {                                  // helper: a node together with its horizontal distance
+    Node node; int hd;                               // hd = horizontal distance from the root
+    Pair(Node n, int h) { node = n; hd = h; }        // constructor
+}
+public static void topView(Node root) {
+    if (root == null) return;                        // empty tree: print nothing
+    Map<Integer, Integer> top = new TreeMap<>();     // hd -> value; TreeMap keeps keys sorted from left to right
+    Queue<Pair> queue = new LinkedList<>();          // BFS queue, so higher nodes are seen before lower nodes
+    queue.add(new Pair(root, 0));                    // root has horizontal distance 0
+    while (!queue.isEmpty()) {                       // standard BFS loop
+        Pair p = queue.poll();                       // take the next node
+        if (!top.containsKey(p.hd)) {                // first node at this distance = the highest one = visible from the top
+            top.put(p.hd, p.node.data);              // remember it
+        }
+        if (p.node.left != null) queue.add(new Pair(p.node.left, p.hd - 1));    // left child is one step to the left
+        if (p.node.right != null) queue.add(new Pair(p.node.right, p.hd + 1));  // right child is one step to the right
+    }
+    for (int v : top.values()) {                     // values come out ordered by hd, left to right
+        System.out.print(v + " ");                   // print the top view
+    }
+}`,
+say:"Looking from above, for each vertical line I see only the highest node. I assign each node a horizontal distance: the root is zero, going left subtracts one, going right adds one. I do BFS, because BFS visits higher nodes before lower ones, and for each distance I store only the first node I meet. I use a TreeMap so the keys come out sorted from left to right. A plain recursive preorder is a common wrong answer because it can pick a deeper node. O(n log n) with TreeMap, or O(n) if I track min and max distance with an array.",
+tc:"Time O(n log n) | Space O(n)"},
+{g:"Trees",id:"t5",t:"BST Insertion + Lowest Common Ancestor",tech:"BST property: left < node < right",
+idea:"Use the ordering to go left or right, discarding half the tree each step. LCA is the first node where the two values split.",
+code:`public static Node insert(Node root, int data) {
+    if (root == null) return new Node(data);          // found the empty spot: create the node here
+    if (data < root.data) {                           // smaller values belong in the left subtree
+        root.left = insert(root.left, data);          // insert on the left and reconnect the result
+    } else {                                          // larger values belong in the right subtree
+        root.right = insert(root.right, data);        // insert on the right and reconnect the result
+    }
+    return root;                                      // return the unchanged root so parents keep their links
+}
+
+public static Node lca(Node root, int v1, int v2) {
+    while (root != null) {                            // walk down from the root
+        if (v1 < root.data && v2 < root.data) {       // both values are smaller: the answer is in the left subtree
+            root = root.left;                         // go left
+        } else if (v1 > root.data && v2 > root.data) {// both values are bigger: the answer is in the right subtree
+            root = root.right;                        // go right
+        } else {                                      // values are on different sides (or one equals root): this is the split point
+            return root;                              // this node is the lowest common ancestor
+        }
+    }
+    return null;                                      // not found (only if the tree is empty)
+}`,
+say:"In a binary search tree everything on the left is smaller and everything on the right is larger. For insertion I compare the value with the current node and go left or right until I hit null, then create the node there. For the lowest common ancestor, I start at the root: if both values are smaller I go left, if both are bigger I go right, and the first node where they split, or equal one of the values, is the answer. Both are O(h) time: O(log n) on a balanced tree, O(n) in the worst case of a skewed tree. The LCA loop uses O(1) space.",
+tc:"Time O(h) | Space O(h) insert, O(1) LCA"},
+{g:"Trees",id:"t6",t:"Is This a Binary Search Tree?",tech:"Pass min/max range down the recursion",
+idea:"Checking only the parent is a classic bug. Every node must stay inside a (min, max) range inherited from all its ancestors.",
+code:`boolean checkBST(Node root) {
+    return valid(root, Long.MIN_VALUE, Long.MAX_VALUE);   // at the root any value is allowed, so start with the widest range
+}
+
+boolean valid(Node node, long min, long max) {
+    if (node == null) return true;                        // an empty subtree is always valid
+    if (node.data <= min || node.data >= max) {           // value breaks the allowed range (also rejects duplicates)
+        return false;                                     // not a BST
+    }
+    boolean left = valid(node.left, min, node.data);      // left subtree: everything must be smaller than node.data
+    boolean right = valid(node.right, node.data, max);    // right subtree: everything must be bigger than node.data
+    return left && right;                                 // both sides must be valid
+}`,
+say:"The tempting solution is to check that each node is bigger than its left child and smaller than its right child, but that is wrong: a node deep in the left subtree can be bigger than the root. The correct way is to pass an allowed range down the recursion. The root can be anything. Going left, the maximum becomes the current value; going right, the minimum becomes the current value. If any node falls outside its range, return false. I use long bounds so Integer extremes do not break it. An alternative is an inorder traversal and checking it is strictly increasing. O(n) time, O(h) space.",
+tc:"Time O(n) | Space O(h)"},
+
+{g:"Stacks, Queues, Heap",id:"s1",t:"Balanced Brackets",tech:"Stack for matching pairs",
+idea:"Push opening brackets. On a closing bracket, the top of the stack must be its matching opener.",
+help:`<p><b>The question:</b> you get a string made only of brackets <code>( ) [ ] { }</code>. Return <code>"YES"</code> if it is balanced, otherwise <code>"NO"</code>.</p>
+<p><b>Balanced means three things:</b></p>
+<ul>
+<li>Every opening bracket gets closed. <code>(()</code> fails.</li>
+<li>Every closing bracket has an opener before it. <code>())</code> fails.</li>
+<li>Pairs close in the right order, the last opened is closed first. <code>([)]</code> fails, <code>([])</code> is fine.</li>
+</ul>
+<p><b>Why a stack?</b> When you meet a closing bracket, you only care about the most recent opener that is still open. A stack gives you exactly that: last in, first out.</p>
+<p><b>What you need to do:</b></p>
+<ol>
+<li>Create an empty stack.</li>
+<li>Read the string one character at a time.</li>
+<li>Opening bracket: push it.</li>
+<li>Closing bracket: if the stack is empty, return NO. If not, pop. If the popped bracket is the wrong type, return NO.</li>
+<li>At the end, return YES only if the stack is empty.</li>
+</ol>
+<p><b>Check yourself:</b> solve these on paper first, then look at the answers.</p>
+<p><code>[()]{}</code> &nbsp; <code>(]</code> &nbsp; <code>{{</code> &nbsp; <code>]</code></p>
+<details><summary>Show answers</summary>YES (all pairs match), NO (wrong type), NO (never closed), NO (nothing to close).</details>`,
+code:`public static String isBalanced(String s) {
+    Deque<Character> stack = new ArrayDeque<>();      // stack of opening brackets we have not closed yet
+    for (char c : s.toCharArray()) {                  // read the string one character at a time
+        if (c == '(' || c == '[' || c == '{') {       // opening bracket
+            stack.push(c);                            // remember it
+        } else {                                      // closing bracket
+            if (stack.isEmpty()) return "NO";         // nothing to close: unbalanced
+            char open = stack.pop();                  // the most recent unclosed opener
+            if ((c == ')' && open != '(')             // ) must close (
+             || (c == ']' && open != '[')             // ] must close [
+             || (c == '}' && open != '{')) {          // } must close {
+                return "NO";                          // wrong type of bracket
+            }
+        }
+    }
+    return stack.isEmpty() ? "YES" : "NO";            // leftover openers mean unbalanced
+}`,
+say:"Brackets must close in the reverse order they opened, which is exactly last in first out, so I use a stack. For each opening bracket I push it. For a closing bracket, I check the stack is not empty and that the popped bracket is the matching type, otherwise the answer is no. At the end the stack must be empty, otherwise some brackets were never closed. O(n) time, O(n) space. I use ArrayDeque instead of the legacy Stack class because it is faster.",
+tc:"Time O(n) | Space O(n)"},
+{g:"Stacks, Queues, Heap",id:"s2",t:"Maximum Element",tech:"Auxiliary stack storing running max",
+idea:"Keep a second stack where each entry is the max so far. Max query becomes O(1).",
+code:`public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);              // read input
+    int q = sc.nextInt();                             // number of queries
+    Deque<Integer> stack = new ArrayDeque<>();        // main stack with the real values
+    Deque<Integer> maxStack = new ArrayDeque<>();     // parallel stack: maxStack.peek() is the max of the main stack
+    while (q-- > 0) {                                 // process each query
+        int type = sc.nextInt();                      // 1 = push, 2 = pop, 3 = print max
+        if (type == 1) {                              // push x
+            int x = sc.nextInt();                     // value to push
+            stack.push(x);                            // push to main stack
+            int newMax = maxStack.isEmpty() ? x : Math.max(x, maxStack.peek());  // max including the new value
+            maxStack.push(newMax);                    // store the max at this height
+        } else if (type == 2) {                       // delete top element
+            stack.pop();                              // remove from main stack
+            maxStack.pop();                           // remove its matching max entry to stay in sync
+        } else {                                      // print the maximum
+            System.out.println(maxStack.peek());      // top of maxStack is the current maximum in O(1)
+        }
+    }
+}`,
+say:"Finding the maximum by scanning the stack would be O(n) per query. Instead I keep a second stack that moves together with the main one. When I push x, I also push the maximum of x and the current top of the max stack. When I pop, I pop both. The top of the max stack is always the current maximum, so every operation is O(1). This is the same idea as the classic min stack. Space is O(n).",
+tc:"Time O(1) per op | Space O(n)"},
+{g:"Stacks, Queues, Heap",id:"s3",t:"Queue using Two Stacks",tech:"Inbox/outbox: reverse twice = original order",
+idea:"Push to the inbox stack. When you need to dequeue/peek and the outbox is empty, pour inbox into outbox (this reverses order).",
+code:`class MyQueue {
+    private Deque<Integer> in = new ArrayDeque<>();    // inbox: new elements are pushed here
+    private Deque<Integer> out = new ArrayDeque<>();   // outbox: elements ready to leave, oldest on top
+
+    void enqueue(int x) {
+        in.push(x);                                    // O(1): just push on the inbox
+    }
+
+    private void shift() {
+        if (out.isEmpty()) {                           // only refill when the outbox is empty (keeps the order correct)
+            while (!in.isEmpty()) {                    // move everything from inbox...
+                out.push(in.pop());                    // ...to outbox: this reverses the order, so oldest ends on top
+            }
+        }
+    }
+
+    int dequeue() {
+        shift();                                       // make sure the outbox has the oldest element on top
+        return out.pop();                              // remove and return the front of the queue
+    }
+
+    int peek() {
+        shift();                                       // same preparation as dequeue
+        return out.peek();                             // look at the front without removing
+    }
+}`,
+say:"A queue is first in first out and a stack is last in first out. If I move elements from one stack to another, the order reverses, and reversing twice restores the original order. So I use two stacks. Enqueue pushes onto the inbox. For dequeue or peek, if the outbox is empty I pour all the inbox elements into it, which puts the oldest on top, then pop from the outbox. The important rule is to move only when the outbox is empty. Each element moves at most twice, so the cost is amortized O(1) per operation.",
+tc:"Amortized O(1) per op | Space O(n)"},
+{g:"Stacks, Queues, Heap",id:"s4",t:"Largest Rectangle",tech:"Monotonic increasing stack",
+idea:"Keep a stack of indices with increasing heights. When a shorter bar arrives, pop taller bars and compute the rectangle each one could form.",
+code:`public static long largestRectangle(List<Integer> h) {
+    int n = h.size();                                   // number of bars
+    Deque<Integer> stack = new ArrayDeque<>();          // stack of indices, heights are increasing from bottom to top
+    long best = 0;                                      // largest area found so far
+    for (int i = 0; i <= n; i++) {                      // go to n (inclusive) to flush the stack with a fake bar of height 0
+        int cur = (i == n) ? 0 : h.get(i);              // height of the current bar (0 for the fake last bar)
+        while (!stack.isEmpty() && h.get(stack.peek()) >= cur) {  // top bar is taller: it cannot extend to the right any more
+            int height = h.get(stack.pop());            // the bar we are finishing: its height limits the rectangle
+            int left = stack.isEmpty() ? -1 : stack.peek();       // first shorter bar on the left (or -1 if none)
+            long width = i - left - 1;                  // rectangle spans between the shorter bar on the left and the current bar
+            best = Math.max(best, height * width);      // update the best area
+        }
+        stack.push(i);                                  // push the current index (heights on the stack stay increasing)
+    }
+    return best;                                        // largest rectangle area
+}`,
+say:"Brute force tries every pair of bars, O(n squared). The optimal idea is a monotonic stack of indices with increasing heights. When I see a bar shorter than the top, the top bar cannot extend further right, so I pop it and compute its rectangle: its height times the width between the new top of the stack, which is the first shorter bar on its left, and the current index. I add a fake bar of height zero at the end to flush the stack. Each index is pushed and popped once, so it is O(n) time and O(n) space. This pattern also solves next smaller element and daily temperatures.",
+tc:"Time O(n) | Space O(n)"},
+{g:"Stacks, Queues, Heap",id:"s5",t:"Jesse and Cookies",tech:"PriorityQueue (min-heap)",
+idea:"Repeatedly take the two smallest values and combine: a + 2*b. A min-heap gives the smallest in O(log n).",
+code:`public static int cookies(int k, List<Integer> A) {
+    PriorityQueue<Long> pq = new PriorityQueue<>();     // min-heap: peek() always returns the smallest value
+    for (int x : A) {                                   // load all sweetness values
+        pq.add((long) x);                               // use long because a + 2*b can overflow int
+    }
+    int ops = 0;                                        // number of mixing operations
+    while (pq.size() > 1 && pq.peek() < k) {            // need at least two cookies, and the least sweet is still below k
+        long a = pq.poll();                             // least sweet cookie
+        long b = pq.poll();                             // second least sweet cookie
+        pq.add(a + 2 * b);                              // combine into one new cookie and put it back
+        ops++;                                          // count this operation
+    }
+    return pq.peek() >= k ? ops : -1;                   // if the smallest is finally >= k we succeeded, otherwise impossible
+}`,
+say:"The rule is to always combine the two least sweet cookies, so I need fast access to the minimum after each change. Sorting every time would be too slow. A min-heap, in Java a PriorityQueue, gives me the smallest in O(1) and insertion and removal in O(log n). I loop while the smallest cookie is below k and at least two cookies remain, poll two, push a plus two b, and count the step. If I end with the smallest at least k, I return the count, otherwise minus one. O(n log n) time, O(n) space. Whenever I hear 'smallest or largest repeatedly', I think heap.",
+tc:"Time O(n log n) | Space O(n)"}
+];
+const CHEAT=[
+["Left Rotation","Modulo index math (i+d)%n","Rotation, circular arrays"],
+["Sparse Arrays","HashMap counting","How many times? Does it exist? Duplicates"],
+["2D Array","Fixed window, nested loops, MIN_VALUE start","Grid problems, sliding window"],
+["Reverse List","prev / curr / next, save next first","Any pointer reversal"],
+["Cycle Detection","Slow/fast pointers","Middle of list, cycle start, palindrome list"],
+["Merge Sorted Lists","Dummy head + tail","Any list building, merge k lists"],
+["Merge Point","Pointers switch lists","Intersection, length difference"],
+["Insert at Position","Stop at node BEFORE, link new.next first","Insert/delete in list"],
+["Delete Duplicates","Compare neighbors, don't advance on delete","Sorted data, adjacent equals"],
+["Tree Traversals","Recursion, move the visit line","Copy, delete, serialize trees"],
+["Height","Return value from recursion, base case","Depth, diameter, balanced tree"],
+["Level Order","BFS with queue (size loop for levels)","Level sums, right side view, min depth"],
+["Top View","BFS + horizontal distance + TreeMap","Vertical order, bottom view"],
+["BST Insert / LCA","Compare and go left or right","Search, floor/ceil, kth smallest"],
+["Is BST","Pass (min,max) range down","Validate any ordered structure"],
+["Balanced Brackets","Stack, last in first out","Nested structures, expression parsing"],
+["Maximum Element","Parallel stack of running max","Min stack, O(1) queries"],
+["Queue with 2 Stacks","Move only when outbox empty, amortized O(1)","Implement X using Y"],
+["Largest Rectangle","Monotonic stack of indices","Next greater/smaller, daily temperatures"],
+["Jesse and Cookies","PriorityQueue min-heap","Top K, k-th largest, running median, merge K"]
+];
+const done=(()=>{try{return JSON.parse(localStorage.getItem("done")||"{}")}catch(e){return {}}})();
+function save(){try{localStorage.setItem("done",JSON.stringify(done))}catch(e){}}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function hl(code){return code.split("\n").map(l=>{const i=l.indexOf("//");if(i<0)return esc(l);return esc(l.slice(0,i))+'<span class="c">'+esc(l.slice(i))+"</span>"}).join("\n")}
+function progress(){const n=P.filter(p=>done[p.id]).length;const el=document.getElementById("pg");if(el)el.textContent=n+" / "+P.length+" studied"}
+function buildNav(){let h='<a href="index.html">&larr; Home</a><h1>Oracle DS Interview</h1><div class="pg" id="pg"></div>';let g="";
+P.forEach((p,i)=>{if(p.g!==g){g=p.g;h+="<h3>"+g+"</h3>"}h+='<a data-id="'+p.id+'"><input type="checkbox" '+(done[p.id]?"checked":"")+' data-ck="'+p.id+'"> '+(i+1)+". "+esc(p.t)+"</a>"});
+h+='<h3>Final</h3><a data-id="cheat">Cheat sheet and tips</a>';
+const nav=document.getElementById("nav");nav.innerHTML=h;progress();
+nav.querySelectorAll("a[data-id]").forEach(a=>a.addEventListener("click",e=>{if(e.target.dataset.ck)return;show(a.dataset.id)}));
+nav.querySelectorAll("input").forEach(c=>c.addEventListener("change",()=>{done[c.dataset.ck]=c.checked;save();progress()}))}
+/* ---------- 2D visualisations ---------- */
+function box(x,y,w,v,cls){const on=/\bon\b/.test(cls||"");return '<rect class="box '+(cls||"")+'" x="'+x+'" y="'+y+'" width="'+w+'" height="40" rx="6"/>'+txt(x+w/2,y+21,v,on?"on":"")}
+function txt(x,y,v,cls){return '<text class="'+(cls||"")+'" x="'+x+'" y="'+y+'">'+esc(String(v))+'</text>'}
+function svg(w,h,body){return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" style="min-width:'+(w>450?w:0)+'px" aria-label="Step by step diagram, described in the text below">'+body+'</svg>'}
+
+const VIZ={
+/* Left rotation: old array on top, result underneath, one arrow per copy */
+a1:{opt:{label:"d =",values:[0,1,2,3,4,5,6,7],start:2},build(d){
+  d=Number(d);const a=[1,2,3,4,5],n=a.length,m=d%n;
+  return {count:n+2,draw(k){
+    const i=k-1,cur=i>=0&&i<n,x=j=>20+j*72;
+    let g=txt(20,12,"arr (old)","head")+txt(20,196,"result (new)","head");
+    for(let j=0;j<Math.min(k,n);j++){const f=(j+m)%n;g+='<path class="arrow'+(j===i?" on":"")+'" d="M'+(x(f)+26)+' 82 C'+(x(f)+26)+' 120,'+(x(j)+26)+' 100,'+(x(j)+26)+' 140"/>'}
+    for(let j=0;j<n;j++){
+      g+=txt(x(j)+26,32,"i="+j,"lbl")+box(x(j),42,52,a[j],cur&&j===(i+m)%n?"on":(j<m?"mark":""));
+      g+=box(x(j),140,52,j<k?a[(j+m)%n]:"",j===i?"on":"")}
+    let note;
+    if(k===0)note="n = 5, d % n = "+d+" % 5 = "+m+". Outlined boxes are the first "+m+" element(s): they will wrap to the end.";
+    else if(cur)note="i = "+i+" : take arr[(i + d) % n] = arr[("+i+" + "+m+") % 5] = arr["+((i+m)%n)+"] = "+a[(i+m)%n]+(i+m>=n?"   (wrapped around!)":"");
+    else note="Done: ["+a.map((_,j)=>a[(j+m)%n]).join(", ")+"]. One pass, n copies.";
+    return {svg:svg(392,212,g),note}}}}},
+
+/* Sparse arrays: phase 1 fills the map, phase 2 answers queries */
+a2:{build(){
+  const S=["aba","baba","aba","xzxb"],Q=["aba","xzxb","ab"];
+  return {count:1+S.length+Q.length,draw(k){
+    const si=k>=1&&k<=S.length?k-1:-1,qi=k>S.length?k-S.length-1:-1,map=new Map();
+    S.slice(0,k).forEach(w=>map.set(w,(map.get(w)||0)+1));
+    const hit=si>=0?S[si]:qi>=0?Q[qi]:null;
+    let g=txt(10,12,"strings","head");
+    S.forEach((w,j)=>g+=box(10+j*82,24,72,w,j===si?"on":(j<k?"done":"")));
+    g+=txt(10,92,"freq (HashMap: string -> count)","head");
+    ["aba","baba","xzxb"].filter(w=>map.has(w)).forEach((w,j)=>{const on=w===hit?"on":"";g+=box(10+j*124,104,72,w,on)+box(10+j*124+74,104,36,map.get(w),on)});
+    g+=txt(10,172,"queries","head")+txt(10,250,"res","head");
+    Q.forEach((w,j)=>{g+=box(10+j*82,184,72,w,j===qi?"on":"");g+=box(10+j*82,262,72,qi>=0&&j<=qi?(map.get(w)||0):"",j===qi?"mark":"")});
+    let note="Step through: first count every string once, then each query is one lookup.";
+    if(si>=0){const c=map.get(hit);note='Count: freq.put("'+hit+'", '+(c-1)+" + 1) = "+c+(c===1?"   (new key, default 0)":"   (seen before)")}
+    if(qi>=0)note='Query: freq.getOrDefault("'+hit+'", 0) = '+(map.get(hit)||0)+(map.has(hit)?"":"   (not in the map)")+(qi===Q.length-1?". Done: res = ["+Q.map(w=>map.get(w)||0).join(", ")+"]":"");
+    return {svg:svg(400,312,g),note}}}}},
+
+/* Hourglass: 6x6 grid with the moving window, and a 4x4 map of the 16 sums */
+a3:{build(){
+  const G=[[1,1,1,0,0,0],[0,1,0,0,0,0],[1,1,1,0,0,0],[0,0,2,4,4,0],[0,0,0,2,0,0],[0,0,1,2,4,0]];
+  const O=[[0,0],[0,1],[0,2],[1,1],[2,0],[2,1],[2,2]];
+  const sums=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)sums.push(O.reduce((t,o)=>t+G[r+o[0]][c+o[1]],0));
+  return {count:17,draw(k){
+    const i=k-1,r=Math.floor(i/4),c=i%4;
+    let best=-Infinity,at=-1;for(let j=0;j<k;j++)if(sums[j]>best){best=sums[j];at=j}
+    let g=txt(30,12,"arr (6x6)","head")+txt(360,12,"sum per top-left (r,c)","head");
+    for(let j=0;j<6;j++)g+=txt(48+j*44,32,"c"+j,"lbl")+txt(14,66+j*44,"r"+j,"lbl");
+    G.forEach((row,y)=>row.forEach((v,x)=>{const inside=k>0&&O.some(o=>r+o[0]===y&&c+o[1]===x);g+=box(28+x*44,45+y*44,40,v,inside?"on":(k>0&&y===r&&x===c?"mark":""))}));
+    for(let j=0;j<16;j++){const x=360+(j%4)*48,y=45+Math.floor(j/4)*44;g+=box(x,y,44,j<k?sums[j]:"",j===i?"on":(j===at?"mark":""))}
+    let note="16 possible top-left corners (rows 0-3, cols 0-3). max = Integer.MIN_VALUE.";
+    if(k>0){const v=O.map(o=>G[r+o[0]][c+o[1]]);
+      note="r="+r+", c="+c+" : ("+v.slice(0,3).join("+")+") + "+v[3]+" + ("+v.slice(4).join("+")+") = "+sums[i]+"   |   max = "+best+(k===16?"   <- final answer":"")}
+    return {svg:svg(560,312,g),note}}}}},
+
+/* Balanced brackets: the input string on top, the stack growing upwards underneath */
+s1:{opt:{label:"s =",values:["{[()]}","{[(])}","{{[[(())]]}}","(()","())"],start:"{[()]}"},build(str){
+  const pair={")":"(","]":"[","}":"{"};
+  /* run the algorithm once and remember the state after each step */
+  const states=[{i:-1,stack:[],note:"Start with an empty stack. Read s one character at a time."}],st=[];
+  let res="";
+  for(let i=0;i<str.length&&!res;i++){
+    const c=str[i],f={i};
+    if(!pair[c]){st.push(c);f.pushed=true;f.note="'"+c+"' is an opening bracket: stack.push('"+c+"')"}
+    else if(!st.length){res="NO";f.bad=true;f.note="'"+c+"' closes, but the stack is empty: nothing to close. return NO"}
+    else{const o=st.pop();f.popped=o;
+      if(o===pair[c])f.note="'"+c+"' closes: stack.pop() = '"+o+"'. They match, continue.";
+      else{res="NO";f.bad=true;f.note="'"+c+"' closes: stack.pop() = '"+o+"', but '"+c+"' needs '"+pair[c]+"'. return NO"}}
+    f.stack=st.slice();states.push(f)}
+  if(!res){res=st.length?"NO":"YES";states.push({i:str.length,stack:st.slice(),note:st.length?"End of string, but "+st.length+" opener(s) never closed: stack is not empty. return NO":"End of string and the stack is empty. return YES"})}
+  states[states.length-1].res=res;
+  let depth=1,h=0;states.forEach(f=>{h=f.stack.length+(f.popped?1:0);depth=Math.max(depth,h)});
+  return {count:states.length,draw(k){
+    const f=states[k],base=120+depth*44,w=Math.max(360,20+str.length*40);
+    let g=txt(10,12,"s","head");
+    for(let j=0;j<str.length;j++)g+=txt(27+j*40,32,j,"lbl")+box(10+j*40,42,34,str[j],j===f.i?"on":(j<f.i?"done":""));
+    g+=txt(10,104,"stack (top is up)","head");
+    g+='<path class="arrow" d="M26 116 V'+(base+4)+' H104 V116"/>';
+    f.stack.forEach((c,j)=>g+=box(35,base-(j+1)*44,60,c,f.pushed&&j===f.stack.length-1?"on":""));
+    if(f.popped){const y=base-(f.stack.length+1)*44;g+=box(150,y,60,f.popped,f.bad?"on":"mark")+txt(248,y+21,"popped","lbl")}
+    if(!f.stack.length)g+=txt(65,base-20,"empty","lbl");
+    if(f.res)g+=txt(248,base-20,"return "+f.res,"");
+    return {svg:svg(w,base+12,g),note:f.note}}}}},
+
+/* Height of a binary tree: go down (call), come back up (return a height) */
+t2:{opt:{label:"insert:",values:["3 5 2 1 4 6 7","4 2 6 1 3 5 7","1 2 3 4 5","5"],start:"3 5 2 1 4 6 7"},build(str){
+  /* build the BST the same way HackerRank does */
+  let root=null;const nodes=[];
+  str.split(" ").map(Number).forEach(v=>{const n={v,l:null,r:null,up:null,d:0};nodes.push(n);
+    if(!root){root=n;return}
+    let c=root;for(;;){const side=v<=c.v?"l":"r";if(!c[side]){c[side]=n;n.up=c;n.d=c.d+1;return}c=c[side]}});
+  /* x position = inorder rank, y position = depth */
+  let x=0;(function place(n){if(!n)return;place(n.l);n.x=40+(x++)*64;n.y=30+n.d*70;place(n.r)})(root);
+  /* record every call and return */
+  const states=[{note:"Start: height(root). Each node asks its left and right child first. An empty child answers -1.",done:new Map(),path:[]}];
+  const done=new Map(),path=[];
+  (function height(n){if(!n)return -1;
+    path.push(n);
+    states.push({cur:n,done:new Map(done),path:path.slice(),note:"Call height("+n.v+"): ask the left child, then the right child."});
+    const l=height(n.l),r=height(n.r),h=1+Math.max(l,r);
+    done.set(n,h);
+    states.push({cur:n,back:true,done:new Map(done),path:path.slice(),note:"height("+n.v+") = 1 + max(left "+l+", right "+r+") = "+h});
+    path.pop();return h})(root);
+  const longest=[];for(let n=root;n;){longest.push(n);const l=n.l?done.get(n.l):-1,r=n.r?done.get(n.r):-1;n=(!n.l&&!n.r)?null:(l>=r?n.l:n.r)}
+  states.push({done,path:longest,end:true,note:"Answer: "+done.get(root)+". Longest path: "+longest.map(n=>n.v).join(" -> ")+" ("+done.get(root)+" edges)."});
+  const w=Math.max(360,nodes.length*64+30),tall=Math.max(...nodes.map(n=>n.d))*70+90;
+  return {count:states.length,draw(k){
+    const f=states[k];let g="";
+    nodes.forEach(n=>{if(n.up){const on=f.path.includes(n)&&f.path.includes(n.up);g+='<path class="arrow'+(on?" on":"")+'" d="M'+n.up.x+' '+n.up.y+' L'+n.x+' '+n.y+'"/>'}});
+    nodes.forEach(n=>{const cls=n===f.cur?"on":(f.path.includes(n)?"mark":"");
+      g+='<circle class="box '+cls+'" cx="'+n.x+'" cy="'+n.y+'" r="19"/>'+txt(n.x,n.y+1,n.v,n===f.cur?"on":"");
+      if(f.done.has(n))g+=txt(n.x,n.y+32,"h="+f.done.get(n),"lbl")});
+    return {svg:svg(w,tall,g),note:f.note}}}}}
+};
+
+/* ---------- shared helpers for the remaining visualisations ---------- */
+function frames(states,paint){return {count:states.length,draw(k){const f=states[k];const [w,h,g]=paint(f);return {svg:svg(w,h,g),note:f.note}}}}
+function line(x1,y1,x2,y2,on){const a=Math.atan2(y2-y1,x2-x1),p=d=>(x2-9*Math.cos(a+d)).toFixed(1)+" "+(y2-9*Math.sin(a+d)).toFixed(1);
+  return '<path class="arrow'+(on?" on":"")+'" d="M'+x1+' '+y1+' L'+x2+' '+y2+' M'+p(.45)+' L'+x2+' '+y2+' L'+p(-.45)+'"/>'}
+function chain(vals,x,y,cls){let g="";vals.forEach((v,i)=>{g+=box(x+i*62,y,40,v,cls?cls(i,v):"");if(i<vals.length-1)g+=line(x+i*62+40,y+20,x+(i+1)*62,y+20)});return g}
+function circle(x,y,v,cls){const on=cls==="on";return '<circle class="box '+(cls||"")+'" cx="'+x+'" cy="'+y+'" r="19"/>'+txt(x,y+1,v,on?"on":"")}
+function bst(values){let root=null;const nodes=[];
+  values.forEach(v=>{const n={v,l:null,r:null,up:null,d:0};nodes.push(n);if(!root){root=n;return}
+    let c=root;for(;;){const s=v<c.v?"l":"r";if(!c[s]){c[s]=n;n.up=c;n.d=c.d+1;return}c=c[s]}});
+  layout(root);return {root,nodes}}
+function layout(root){let x=0;(function place(n){if(!n)return;place(n.l);n.x=34+(x++)*48;n.y=30+n.d*66;place(n.r)})(root)}
+function tree(nodes,cls,label){let g="";nodes.forEach(n=>{if(n.up)g+='<path class="arrow" d="M'+n.up.x+' '+n.up.y+' L'+n.x+' '+n.y+'"/>'});
+  nodes.forEach(n=>{g+=circle(n.x,n.y,n.v,cls(n));const l=label&&label(n);if(l!==undefined&&l!==null)g+=txt(n.x,n.y+31,l,"lbl")});return g}
+function treeSize(nodes){return [Math.max(340,nodes.length*48+24),Math.max(...nodes.map(n=>n.d))*66+80]}
+
+/* 1. reverse */
+VIZ.l1={build(){const a=[1,2,3,4],n=a.length,S=[{p:-1,c:0,flip:0,note:"prev = null, curr = head. Nothing flipped yet."}];
+  for(let i=0;i<n;i++){S.push({p:i-1,c:i,nx:i+1,flip:i,note:"1) save next = "+(a[i+1]??"null")});
+    S.push({p:i-1,c:i,nx:i+1,flip:i+1,note:"2) curr.next = prev : node "+a[i]+" now points to "+(i?a[i-1]:"null")});
+    S.push({p:i,c:i+1,flip:i+1,note:"3) prev = curr, 4) curr = next"})}
+  S.push({p:n-1,c:n,flip:n,note:"curr is null: stop and return prev (node "+a[n-1]+"), the new head."});
+  return frames(S,f=>{const x=i=>80+i*76;let g=txt(x(-1)+20,60,"null","lbl")+txt(x(n)+20,60,"null","lbl");
+    a.forEach((v,i)=>{const back=i<f.flip;
+      g+=back?line(x(i),60,x(i-1)+(i?40:32),60,i===f.c||i===f.p):(i===n-1||i>f.flip-1?line(x(i)+40,60,x(i+1)+(i===n-1?6:0),60):"");
+      g+=box(x(i),40,40,v,i===f.c?"on":(i===f.p?"mark":""))});
+    [["prev",f.p,18],["curr",f.c,100],["next",f.nx,118]].forEach(([l,i,y])=>{if(i!==undefined)g+=txt(x(i)+20,y,l,"lbl")});
+    return [x(n)+50,130,g]})}};
+
+/* 2. cycle */
+VIZ.l2={build(){const pos=[[30,60],[110,60],[190,60],[270,30],[340,85],[260,140]],next=[1,2,3,4,5,2];
+  let s=0,f=0;const S=[{s,f,note:"slow and fast both start at head. Node 6 points back to node 3: there is a cycle."}];
+  for(let k=1;k<20;k++){s=next[s];f=next[next[f]];S.push({s,f,note:"step "+k+": slow moves 1 -> node "+(s+1)+", fast moves 2 -> node "+(f+1)+(s===f?"   SAME NODE: cycle found, return true":"")});if(s===f)break}
+  return frames(S,st=>{let g="";pos.forEach((p,i)=>{const q=pos[next[i]],a=Math.atan2(q[1]-p[1],q[0]-p[0]);g+=line(p[0]+19*Math.cos(a),p[1]+19*Math.sin(a),q[0]-19*Math.cos(a),q[1]-19*Math.sin(a))});
+    pos.forEach((p,i)=>{g+=circle(p[0],p[1],i+1,i===st.s&&i===st.f?"on":(i===st.s||i===st.f?"mark":""));
+      const l=[i===st.s?"slow":"",i===st.f?"fast":""].join(" ").trim();if(l)g+=txt(p[0],p[1]-28,l,"lbl")});
+    return [380,170,g]})}};
+
+/* 3. merge */
+VIZ.l3={build(){const a=[1,4,7],b=[2,3,9],S=[{i:0,j:0,out:[],note:"Compare the two heads, take the smaller one."}],out=[];let i=0,j=0;
+  while(i<a.length&&j<b.length){const A=a[i],B=b[j];if(A<=B){out.push(A);i++}else{out.push(B);j++}
+    S.push({i,j,out:out.slice(),note:A+(A<=B?" <= ":" > ")+B+" : attach "+Math.min(A,B)+" to tail, advance list "+(A<=B?"a":"b")})}
+  const rest=i<a.length?a.slice(i):b.slice(j);S.push({i:a.length,j:b.length,out:out.concat(rest),note:"One list is empty: attach the rest ("+rest.join(", ")+"). Return dummy.next."});
+  return frames(S,f=>{let g=txt(8,14,"a","head")+chain(a,30,4,k=>k<f.i?"done":(k===f.i?"mark":""))+txt(8,74,"b","head")+chain(b,30,64,k=>k<f.j?"done":(k===f.j?"mark":""))+txt(8,126,"merged (after dummy)","head")+chain(f.out,8,140,k=>k===f.out.length-1?"on":"");
+    return [380,190,g]})}};
+
+/* 4. merge point */
+VIZ.l4={build(){const A=[1,2,3],B=[9],C=[7,8],pa=A.concat(C),pb=B.concat(C),S=[];let p=pa[0],q=pb[0];
+  const step=(v,own,other)=>v===null?other[0]:(own.includes(v)&&own.indexOf(v)<own.length-1?own[own.indexOf(v)+1]:(C.includes(v)&&v!==C[C.length-1]?C[C.indexOf(v)+1]:null));
+  let onA=true,onB=false;S.push({p,q,note:"p1 starts on list 1, p2 on list 2. Lengths differ: 5 and 3."});
+  for(let k=1;k<15&&p!==q;k++){
+    if(p===null){p=pb[0];onA=false}else{const l=onA?pa:pb;p=l[l.indexOf(p)+1]??null}
+    if(q===null){q=pa[0];onB=true}else{const l=onB?pa:pb;q=l[l.indexOf(q)+1]??null}
+    S.push({p,q,note:"step "+k+": p1 = "+(p??"null (jumps to list 2)")+", p2 = "+(q??"null (jumps to list 1)")+(p===q?"   SAME NODE: merge point is "+p:"")})}
+  return frames(S,f=>{const P={1:[30,30],2:[90,30],3:[150,30],9:[150,110],7:[230,70],8:[300,70]};
+    let g="";[[1,2],[2,3],[3,7],[9,7],[7,8]].forEach(([u,v])=>{const a=P[u],b=P[v],t=Math.atan2(b[1]-a[1],b[0]-a[0]);g+=line(a[0]+19*Math.cos(t),a[1]+19*Math.sin(t),b[0]-19*Math.cos(t),b[1]-19*Math.sin(t))});
+    Object.keys(P).forEach(k=>{const v=+k,[x,y]=P[k];g+=circle(x,y,v,v===f.p&&v===f.q?"on":(v===f.p||v===f.q?"mark":""));const l=[v===f.p?"p1":"",v===f.q?"p2":""].join(" ").trim();if(l)g+=txt(x,y+30,l,"lbl")});
+    g+=txt(8,155,(f.p===null?"p1 = null   ":"")+(f.q===null?"p2 = null":""),"head");
+    return [340,170,g]})}};
+
+/* 5. insert */
+VIZ.l5={build(){const S=[{c:0,note:"Insert 99 at position 2. curr = head."},{c:1,note:"Walk position - 1 = 1 step: curr is now just BEFORE the target."},
+  {c:1,node:1,note:"Create the new node 99."},{c:1,node:1,a:1,note:"1) node.next = curr.next   (99 points to 3, so the rest is not lost)"},{c:1,node:1,a:1,b:1,note:"2) curr.next = node   (2 now points to 99). Done: 1, 2, 99, 3, 4"}];
+  return frames(S,f=>{const x=[20,100,200,280];let g="";
+    [1,2,3,4].forEach((v,i)=>{g+=box(x[i],20,40,v,i===f.c?"mark":"");if(i<3&&!(i===1&&f.b))g+=line(x[i]+40,40,x[i+1],40)});
+    g+=txt(x[f.c]+20,10,"curr","lbl");
+    if(f.node){g+=box(150,100,40,99,"on");if(f.a)g+=line(185,100,210,60,!f.b);if(f.b)g+=line(130,60,158,100,true)}
+    return [340,150,g]})}};
+
+/* 6. remove duplicates */
+VIZ.l6={build(){let l=[1,2,2,2,3,3];const S=[{l:l.slice(),c:0,note:"Sorted list: duplicates are neighbours."}];let c=0;
+  while(c<l.length-1){if(l[c]===l[c+1]){S.push({l:l.slice(),c,x:c+1,note:l[c]+" == "+l[c+1]+" : unlink the next node, curr stays"});l.splice(c+1,1);S.push({l:l.slice(),c,note:"curr.next = curr.next.next"})}
+    else{S.push({l:l.slice(),c:c+1,note:l[c]+" != "+l[c+1]+" : move curr forward"});c++}}
+  S.push({l:l.slice(),c,note:"curr.next is null: done. Result: "+l.join(", ")});
+  return frames(S,f=>[390,75,chain(f.l,10,25,i=>i===f.c?"on":(i===f.x?"mark":""))+txt(10+f.c*62+20,12,"curr","lbl")])}};
+
+/* 10. traversals */
+VIZ.t1={opt:{label:"order:",values:["inorder","preorder","postorder"],start:"inorder"},build(order){const {root,nodes}=bst([4,2,6,1,3,5,7]),out=[];
+  const S=[{out:[],note:order+": "+{inorder:"left, ROOT, right",preorder:"ROOT, left, right",postorder:"left, right, ROOT"}[order]}];
+  (function walk(n){if(!n)return;const visit=()=>{out.push(n.v);S.push({cur:n,out:out.slice(),note:"visit "+n.v})};
+    if(order==="preorder")visit();walk(n.l);if(order==="inorder")visit();walk(n.r);if(order==="postorder")visit()})(root);
+  S.push({out:out.slice(),note:"Done: "+out.join(" ")+(order==="inorder"?"   (sorted, because it is a BST)":"")});
+  return frames(S,f=>{const [w,h]=treeSize(nodes);let g=tree(nodes,n=>n===f.cur?"on":(f.out.includes(n.v)?"mark":""));
+    g+=txt(8,h+8,"output","head");f.out.forEach((v,i)=>g+=box(8+i*46,h+20,40,v,i===f.out.length-1?"on":""));return [w,h+66,g]})}};
+
+/* 12. level order */
+VIZ.t3={build(){const {root,nodes}=bst([4,2,6,1,3,5,7]),q=[root],out=[],S=[{q:[4],out:[],note:"Add the root to the queue."}];
+  while(q.length){const n=q.shift(),kids=[n.l,n.r].filter(Boolean);kids.forEach(k=>q.push(k));out.push(n.v);
+    S.push({cur:n,q:q.map(x=>x.v),out:out.slice(),note:"poll "+n.v+", print it"+(kids.length?", add its children "+kids.map(k=>k.v).join(" and "):" (no children)")})}
+  return frames(S,f=>{const [w,h]=treeSize(nodes);let g=tree(nodes,n=>n===f.cur?"on":(f.q.includes(n.v)?"mark":""));
+    g+=txt(8,h+8,"queue (front on the left)","head");f.q.forEach((v,i)=>g+=box(8+i*46,h+20,40,v,"mark"));
+    g+=txt(8,h+80,"output","head");f.out.forEach((v,i)=>g+=box(8+i*46,h+92,40,v,"done"));return [w,h+138,g]})}};
+
+/* 13. top view */
+VIZ.t4={build(){const {root,nodes}=bst([4,2,7,1,3,6,8,5]);(function hd(n,d){if(!n)return;n.hd=d;hd(n.l,d-1);hd(n.r,d+1)})(root,0);
+  const q=[root],top={},S=[{top:{},note:"hd = horizontal distance: root 0, left child -1, right child +1. BFS visits higher nodes first."}];
+  while(q.length){const n=q.shift();[n.l,n.r].forEach(k=>k&&q.push(k));const fresh=!(n.hd in top);if(fresh)top[n.hd]=n.v;
+    S.push({cur:n,top:Object.assign({},top),note:"node "+n.v+", hd = "+n.hd+(fresh?" : first at this hd, it is visible":" : "+top[n.hd]+" is already above it, hidden")})}
+  S.push({top,note:"Read by hd from left to right: "+Object.keys(top).map(Number).sort((a,b)=>a-b).map(k=>top[k]).join(" ")});
+  return frames(S,f=>{const [w,h]=treeSize(nodes),vis=Object.values(f.top);let g=tree(nodes,n=>n===f.cur?"on":(vis.includes(n.v)?"mark":""),n=>"hd "+n.hd);
+    g+=txt(8,h+8,"map: hd -> value","head");Object.keys(f.top).map(Number).sort((a,b)=>a-b).forEach((k,i)=>g+=txt(28+i*46,h+28,k,"lbl")+box(8+i*46,h+38,40,f.top[k],"mark"));
+    return [w,h+86,g]})}};
+
+/* 14. BST insert + LCA */
+VIZ.t5={opt:{label:"do:",values:["insert 5","lca(1, 3)","lca(1, 7)"],start:"insert 5"},build(o){const S=[];let nodes;
+  if(o.startsWith("insert")){const base=[4,2,7,1,3];const t=bst(base);let c=t.root;S.push({n:t.nodes,note:"Insert 5: start at the root."});
+    while(c){const s=5<c.v?"l":"r";S.push({n:t.nodes,cur:c.v,note:"5 "+(s==="l"?"<":">")+" "+c.v+" : go "+(s==="l"?"left":"right")+(c[s]?"":" - empty spot!")});c=c[s]}
+    const t2=bst(base.concat(5));S.push({n:t2.nodes,cur:5,note:"Create node 5 there."});nodes=t2.nodes}
+  else{const [a,b]=o.match(/\d+/g).map(Number),t=bst([4,2,7,1,3,6,8]);nodes=t.nodes;let c=t.root;S.push({n:nodes,note:"Find the lowest common ancestor of "+a+" and "+b+"."});
+    for(;;){if(a<c.v&&b<c.v){S.push({n:nodes,cur:c.v,note:"both smaller than "+c.v+" : go left"});c=c.l}else if(a>c.v&&b>c.v){S.push({n:nodes,cur:c.v,note:"both bigger than "+c.v+" : go right"});c=c.r}
+      else{S.push({n:nodes,cur:c.v,note:"the values split at "+c.v+" : this is the LCA"});break}}}
+  return frames(S,f=>{const [w,h]=treeSize(nodes);return [w,h,tree(f.n,n=>n.v===f.cur?"on":"")]})}};
+
+/* 15. is BST */
+VIZ.t6={opt:{label:"tree:",values:["valid","invalid"],start:"invalid"},build(o){const {root,nodes}=bst([4,2,6,1,3,5,7]);
+  if(o==="invalid")root.l.r.v=5;const S=[{seen:[],note:o==="invalid"?"Trap: 5 is bigger than its parent 2, but it sits in the LEFT subtree of 4.":"Each node must be inside the range given by all its ancestors."}],seen=[],range=new Map();let dead=false;
+  (function check(n,lo,hi){if(!n||dead)return;range.set(n,(lo===-Infinity?"-inf":lo)+".."+(hi===Infinity?"inf":hi));seen.push(n);const ok=n.v>lo&&n.v<hi;if(!ok)dead=true;
+    S.push({cur:n,seen:seen.slice(),note:n.v+" must be between "+(lo===-Infinity?"-inf":lo)+" and "+(hi===Infinity?"inf":hi)+(ok?" : OK":" : NO, return false")});
+    check(n.l,lo,n.v);check(n.r,n.v,hi)})(root,-Infinity,Infinity);
+  if(!dead)S.push({seen,note:"Every node is inside its range: return true."});
+  return frames(S,f=>{const [w,h]=treeSize(nodes);return [w,h,tree(nodes,n=>n===f.cur?"on":(f.seen.includes(n)?"mark":""),n=>f.seen.includes(n)?range.get(n):null)]})}};
+
+function column(vals,x,base,cls){let g='<path class="arrow" d="M'+(x-6)+' '+(base-200)+' V'+(base+4)+' H'+(x+56)+' V'+(base-200)+'"/>';vals.forEach((v,i)=>g+=box(x,base-(i+1)*44,50,v,cls?cls(i):""));return g}
+
+/* 17. maximum element */
+VIZ.s2={build(){const st=[],mx=[],S=[{st:[],mx:[],note:"Two stacks that always have the same height."}];
+  [3,7,5,"pop","pop",2].forEach(op=>{let note;if(op==="pop"){const v=st.pop();mx.pop();note="pop both: removed "+v+". Max is now "+(mx[mx.length-1]??"-")}
+    else{const m=mx.length?Math.max(op,mx[mx.length-1]):op;st.push(op);mx.push(m);note="push "+op+" ; maxStack pushes max("+op+", previous max) = "+m}
+    S.push({st:st.slice(),mx:mx.slice(),note})});
+  return frames(S,f=>[300,240,txt(20,14,"stack","head")+column(f.st,30,225)+txt(150,14,"maxStack (top = max)","head")+column(f.mx,170,225,i=>i===f.mx.length-1?"on":"")])}};
+
+/* 18. queue with two stacks */
+VIZ.s3={build(){const In=[],out=[],S=[{i:[],o:[],note:"enqueue pushes on 'in'; dequeue pops from 'out'."}];const snap=note=>S.push({i:In.slice(),o:out.slice(),note});
+  const enq=v=>{In.push(v);snap("enqueue("+v+") : in.push("+v+")")};
+  const deq=()=>{if(!out.length){snap("dequeue : 'out' is empty, pour 'in' into it");while(In.length){out.push(In.pop());snap("out.push(in.pop())  - the order gets reversed")}}const v=out.pop();snap("out.pop() = "+v+"  (the oldest: first in, first out)")};
+  enq(1);enq(2);enq(3);deq();enq(4);deq();deq();deq();
+  return frames(S,f=>[300,240,txt(20,14,"in","head")+column(f.i,30,225)+txt(170,14,"out","head")+column(f.o,170,225,k=>k===f.o.length-1?"mark":"")])}};
+
+/* 19. largest rectangle */
+VIZ.s4={build(){const H=[2,1,5,6,2,3],n=H.length,st=[],S=[{i:-1,st:[],best:0,note:"The stack keeps indexes of bars with increasing heights."}];let best=0;
+  for(let i=0;i<=n;i++){const cur=i===n?0:H[i];
+    while(st.length&&H[st[st.length-1]]>=cur){const t=st.pop(),left=st.length?st[st.length-1]:-1,w=i-left-1,area=H[t]*w;best=Math.max(best,area);
+      S.push({i,st:st.slice(),best,rect:[left+1,i-1,H[t]],note:(i===n?"end":"bar "+cur)+" is not taller than "+H[t]+": pop. area = "+H[t]+" x "+w+" = "+area+" , best = "+best})}
+    if(i<n){st.push(i);S.push({i,st:st.slice(),best,note:"push index "+i+" (height "+cur+")"})}}
+  S.push({i:n,st:[],best,note:"Answer: "+best});
+  return frames(S,f=>{const base=200;let g=txt(10,12,"best = "+f.best,"head");
+    H.forEach((h,i)=>{g+='<rect class="box '+(i===f.i?"on":(f.st.includes(i)?"mark":""))+'" x="'+(20+i*48)+'" y="'+(base-h*26)+'" width="44" height="'+h*26+'"/>'+txt(42+i*48,base-h*26-10,h,"lbl")+txt(42+i*48,base+12,i,"lbl")});
+    if(f.rect){const [a,b,h]=f.rect;g+='<rect x="'+(20+a*48)+'" y="'+(base-h*26)+'" width="'+((b-a+1)*48-4)+'" height="'+h*26+'" fill="#f5b942" fill-opacity=".55" stroke="#b7791f" stroke-width="2"/>'}
+    g+=txt(10,232,"stack: ["+f.st.join(", ")+"]","head");return [320,245,g]})}};
+
+/* 20. cookies */
+VIZ.s5={build(){const k=7;let h=[1,2,3,9,10,12],ops=0;const S=[{h:h.slice(),note:"k = "+k+". The min-heap always gives the smallest first (shown sorted here)."}];
+  while(h.length>1&&h[0]<k){const a=h.shift(),b=h.shift(),c=a+2*b;S.push({h:h.slice(),a,b,note:"poll "+a+" and "+b+" -> "+a+" + 2 x "+b+" = "+c});h.push(c);h.sort((x,y)=>x-y);ops++;S.push({h:h.slice(),c,note:"add "+c+" back. operations = "+ops})}
+  S.push({h:h.slice(),note:"smallest = "+h[0]+" >= "+k+" : return "+ops});
+  return frames(S,f=>{let g=txt(10,12,"PriorityQueue","head");f.h.forEach((v,i)=>g+=box(10+i*50,26,44,v,v===f.c?"on":(i===0?"mark":"")));
+    if(f.a!==undefined)g+=txt(10,90,"taken out","head")+box(10,102,44,f.a,"on")+box(60,102,44,f.b,"on");return [320,150,g]})}};
+
+let timer=null;
+function stopPlay(){clearInterval(timer);timer=null}
+function vizHTML(id){const v=VIZ[id];if(!v)return "";
+  const o=v.opt?'<label>'+v.opt.label+' <select data-v="opt">'+v.opt.values.map(x=>'<option'+(x===v.opt.start?" selected":"")+'>'+x+'</option>').join("")+'</select></label>':"";
+  return '<h4>2D visualisation</h4><div class="viz" id="viz"><div class="row"><button data-v="prev">Step back</button><button data-v="play">Play</button><button data-v="next">Step</button><button data-v="reset">Reset</button>'+o+'<span class="tag" data-v="count"></span></div><div class="stage" data-v="stage"></div><div class="note" data-v="note" aria-live="polite"></div></div>'}
+function initViz(id){stopPlay();const v=VIZ[id];if(!v)return;
+  const root=document.getElementById("viz"),q=n=>root.querySelector('[data-v="'+n+'"]');
+  let k=0,m=v.build(v.opt&&v.opt.start);
+  function paint(){const f=m.draw(k);q("stage").innerHTML=f.svg;q("note").textContent=f.note;q("count").textContent="step "+k+" / "+(m.count-1);
+    q("prev").disabled=k===0;q("next").disabled=k===m.count-1;q("play").textContent=timer?"Pause":"Play"}
+  function go(n){k=Math.max(0,Math.min(m.count-1,n));paint()}
+  q("prev").onclick=()=>{stopPlay();go(k-1)};
+  q("next").onclick=()=>{stopPlay();go(k+1)};
+  q("reset").onclick=()=>{stopPlay();go(0)};
+  q("play").onclick=()=>{if(timer){stopPlay();paint();return}
+    if(k===m.count-1)k=0;
+    timer=setInterval(()=>{if(k>=m.count-2)stopPlay();go(k+1)},1100);paint()};
+  if(v.opt)q("opt").onchange=e=>{stopPlay();m=v.build(e.target.value);go(0)};
+  paint()}
+function cardHTML(p,i){return '<div class="card"><div class="tags"><span class="tag">'+p.g+'</span><span class="tag t">Technique: '+esc(p.tech)+'</span></div><h2>'+(i+1)+". "+esc(p.t)+'</h2><p>'+esc(p.idea)+'</p>'+(p.help?'<h4>Understand the problem</h4>'+p.help:"")+vizHTML(p.id)+'<h4>Java solution (every line explained)</h4><pre>'+hl(p.code)+'</pre><div class="row" style="margin-top:8px"><button data-copy="'+p.id+'">Copy code</button><span class="tag">'+esc(p.tc)+'</span></div><h4>Oral script: say this out loud</h4><div class="say">'+esc(p.say)+'</div></div>'}
+function cheatHTML(){let r=CHEAT.map(c=>"<tr><td>"+esc(c[0])+"</td><td>"+esc(c[1])+"</td><td>"+esc(c[2])+"</td></tr>").join("");
+return '<div class="card"><h2>Cheat sheet: techniques to remember</h2><table><tr><th>Problem</th><th>Technique</th><th>Also useful for</th></tr>'+r+'</table></div>'+
+'<div class="card"><h2>Pattern triggers</h2><table><tr><th>If you hear...</th><th>Think...</th></tr><tr><td>count / exists / duplicates</td><td>HashMap or HashSet</td></tr><tr><td>sorted data</td><td>two pointers, binary search, compare neighbors</td></tr><tr><td>linked list middle / cycle</td><td>slow and fast pointers</td></tr><tr><td>reverse / merge list</td><td>prev-curr-next, dummy node</td></tr><tr><td>tree, any question</td><td>recursion: base case + left + right</td></tr><tr><td>level by level / shortest</td><td>BFS with queue</td></tr><tr><td>BST</td><td>use ordering, go left or right; inorder = sorted</td></tr><tr><td>matching / nested / undo</td><td>stack</td></tr><tr><td>next greater / smaller</td><td>monotonic stack</td></tr><tr><td>smallest / largest repeatedly, top K</td><td>PriorityQueue heap</td></tr></table></div>'+
+'<div class="card"><h2>Complexity quick table</h2><table><tr><th>Operation</th><th>Time</th></tr><tr><td>Array access / ArrayList get</td><td>O(1)</td></tr><tr><td>HashMap get / put (average)</td><td>O(1)</td></tr><tr><td>Linked list search / insert at position</td><td>O(n)</td></tr><tr><td>Linked list insert at head</td><td>O(1)</td></tr><tr><td>Stack push / pop, Queue add / poll</td><td>O(1)</td></tr><tr><td>BST search / insert</td><td>O(log n) balanced, O(n) worst</td></tr><tr><td>Tree traversal</td><td>O(n)</td></tr><tr><td>PriorityQueue add / poll / peek</td><td>O(log n) / O(log n) / O(1)</td></tr><tr><td>Sorting</td><td>O(n log n)</td></tr></table></div>'+
+'<div class="card"><h2>How to answer in the interview (7 steps)</h2><ol><li><b>Repeat the problem</b> in your own words and ask about edge cases: empty input, one element, duplicates, negatives.</li><li><b>Give an example</b> and walk through it.</li><li><b>Say the brute force first</b> and its complexity.</li><li><b>Say the optimization</b> and the technique name (for example: fast and slow pointers).</li><li><b>Code it</b> while talking. Use clear variable names.</li><li><b>Test</b> with a small example and an edge case.</li><li><b>State time and space complexity.</b></li></ol><p>Sentence to use if you get stuck: "Let me think out loud. The brute force is..., and the bottleneck is..., so I can improve it with a hash map / two pointers / a stack."</p><p>Java reminders: use ArrayDeque for stack and queue, LinkedList or ArrayDeque for Queue, PriorityQueue is a min-heap by default, use long when sums can overflow, compare strings with equals, and check null before using node.next.</p></div>'}
+let shown=false;
+function show(id){const m=document.getElementById("main");
+document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.id===id));
+if(id==="cheat"){m.innerHTML=cheatHTML()}
+else{const i=P.findIndex(p=>p.id===id);const p=P[i];
+m.innerHTML=cardHTML(p,i)+'<div class="row">'+(i>0?'<button data-go="'+P[i-1].id+'">Previous</button>':'')+(i<P.length-1?'<button data-go="'+P[i+1].id+'">Next</button>':'<button data-go="cheat">Cheat sheet</button>')+'</div>'}
+initViz(id);
+if(window.innerWidth<=800&&shown){m.scrollIntoView()}else{window.scrollTo(0,0)}shown=true;m.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
+m.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>{const p=P.find(x=>x.id===b.dataset.copy);try{navigator.clipboard.writeText(p.code).then(()=>b.textContent="Copied").catch(()=>b.textContent="Select and copy manually")}catch(e){b.textContent="Select and copy manually"}}))}
+buildNav();show(P[0].id);
+</script>
+</body>
+</html>

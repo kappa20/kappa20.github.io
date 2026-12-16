@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java + Spring Revision Lab</title>
+  <link rel="stylesheet" href="revision.css">
+  <script defer src="revision-data.js"></script>
+  <script defer src="revision-notes.js"></script>
+  <script defer src="revision.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">&gt;_</span><div><strong>Java + Spring Revision Lab</strong><small><a href="index.html">Oracle interview sprint</a> · Java, data structures & Spring Boot</small></div></div>
+      <div class="overall"><div><span>Course progress</span><strong id="total"></strong></div><progress id="progress" aria-label="Course progress" value="0" max="78"></progress></div>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <details id="lesson-menu" open>
+        <summary>Lessons <span>12 topics</span></summary>
+        <nav id="lessons" aria-label="Lessons"></nav>
+      </details>
+    </aside>
+    <main>
+      <header class="intro">
+        <span id="lesson-label" class="eyebrow"></span>
+        <h1 id="title" tabindex="-1"></h1>
+        <p id="description"></p>
+      </header>
+      <div id="modes" class="modes" role="group" aria-label="Lesson view">
+        <button type="button" data-mode="3">Read lesson</button>
+        <button type="button" data-mode="0">Quiz <span></span></button>
+        <button type="button" data-mode="1">Flashcards <span></span></button>
+        <button type="button" data-mode="2">Code practice <span></span></button>
+      </div>
+      <section id="reading" class="practice" aria-labelledby="reading-title" hidden>
+        <article class="lesson-text" id="lesson-text"></article>
+        <footer class="card-bottom">
+          <button id="start-quiz" class="primary" type="button">Start quiz →</button>
+        </footer>
+      </section>
+      <section id="practice" class="practice" aria-labelledby="prompt" hidden>
+        <div class="card-top"><span id="counter" class="eyebrow"></span><span id="item-status"></span></div>
+        <h2 id="prompt" tabindex="-1"></h2>
+        <div id="activity"></div>
+        <p id="feedback" class="feedback" role="status"></p>
+        <footer class="card-bottom">
+          <button id="previous" type="button">← Previous</button>
+          <button id="next" type="button">Next →</button>
+        </footer>
+      </section>
+      <p class="footnote" id="save-note">Progress is saved in this browser.</p>
+    </main>
+  </div>
+  <noscript>Enable JavaScript to use the quizzes, flashcards, and code exercises.</noscript>
+</body>
+</html>

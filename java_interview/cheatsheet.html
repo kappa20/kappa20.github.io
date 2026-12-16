@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java declarations and memory tips</title><link rel="stylesheet" href="study.css"></head><body>
+<nav class="bar"><a href="index.html">Home</a><a href="#plan">Plan</a><a href="#basics">Basics</a><a href="#coll">Collections</a><a href="#oop">OOP</a><a href="#spring">Spring</a><a href="#tips">Memory tips</a></nav>
+<main>
+<h1>Declarations to know by heart</h1>
+<p class="mut">Read a block, hide it, write it on paper, compare.</p>
+
+<h2 id="plan">Plan for interview day (07:00 to 16:00)</h2>
+<table>
+<tr><th>Time</th><th>Do</th></tr>
+<tr><td>07:00 - 08:30</td><td>This page. Write the collection declarations from memory.</td></tr>
+<tr><td>08:30 - 10:30</td><td><a href="oracle-ds.html">Arrays and linked lists</a> (1-9): watch, say the script, code 1, 2, 4, 5.</td></tr>
+<tr><td>10:30 - 10:45</td><td>Break, away from the screen.</td></tr>
+<tr><td>10:45 - 12:15</td><td><a href="oracle-ds.html">Trees, stacks, queues, heap</a> (10-20): code 11, 12, 16.</td></tr>
+<tr><td>12:15 - 13:00</td><td>Lunch.</td></tr>
+<tr><td>13:00 - 14:00</td><td><a href="questions.html">Interview questions</a>, answer out loud.</td></tr>
+<tr><td>14:00 - 14:45</td><td><a href="qcm.html">QCM</a>, then redo your mistakes.</td></tr>
+<tr><td>14:45 - 15:30</td><td>Memory tips below. Nothing new. Test camera, mic and internet if it is online.</td></tr>
+<tr><td>15:30 - 16:00</td><td>Water, walk, breathe. Be ready 10 minutes early.</td></tr>
+</table>
+
+<h2 id="basics">Basics</h2>
+<h3>Program skeleton and input</h3>
+<pre>import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();          // next() word, nextLine() whole line
+        System.out.println(n);
+    }
+}</pre>
+<h3>Primitives (8)</h3>
+<pre>byte b = 1;  short s = 2;  int i = 3;  long l = 4L;
+float f = 1.5f;  double d = 2.5;  char c = 'a';  boolean ok = true;
+// String is NOT a primitive: it is a class
+int max = Integer.MAX_VALUE, min = Integer.MIN_VALUE;</pre>
+<h3>Arrays</h3>
+<pre>int[] a = new int[5];              // zeros
+int[] b = {1, 2, 3};
+int[][] grid = new int[6][6];
+a.length                           // field, no ()
+Arrays.sort(a);
+Arrays.fill(a, -1);
+Arrays.toString(a);
+Arrays.binarySearch(a, 3);         // array must be sorted</pre>
+<h3>String and StringBuilder</h3>
+<pre>String s = "hello";
+s.length(); s.charAt(0); s.substring(1, 3);   // end excluded: "el"
+s.indexOf("l"); s.contains("he"); s.equals(t); s.split(",");
+s.toCharArray(); String.valueOf(42); Integer.parseInt("42");
+
+StringBuilder sb = new StringBuilder();
+sb.append("a").append(1);
+sb.reverse(); sb.toString();</pre>
+
+<h2 id="coll">Collections</h2>
+<h3>List</h3>
+<pre>List&lt;Integer&gt; list = new ArrayList&lt;&gt;();
+List&lt;Integer&gt; linked = new LinkedList&lt;&gt;();
+list.add(5); list.add(0, 9); list.get(0); list.set(0, 7);
+list.remove(0);                    // by INDEX
+list.remove(Integer.valueOf(5));   // by VALUE
+list.size(); list.isEmpty(); list.contains(5);
+Collections.sort(list); Collections.reverse(list);
+List&lt;Integer&gt; fixed = List.of(1, 2, 3);   // cannot be modified</pre>
+<h3>HashMap</h3>
+<pre>Map&lt;String, Integer&gt; map = new HashMap&lt;&gt;();
+map.put("a", 1);
+map.get("a");                      // null if missing
+map.getOrDefault("z", 0);
+map.put("a", map.getOrDefault("a", 0) + 1);   // count
+map.merge("a", 1, Integer::sum);              // count, shorter
+map.containsKey("a"); map.remove("a"); map.size();
+map.computeIfAbsent(k, x -&gt; new ArrayList&lt;&gt;()).add(v);   // k -&gt; list
+for (Map.Entry&lt;String, Integer&gt; e : map.entrySet()) {
+    e.getKey(); e.getValue();
+}
+// TreeMap: keys sorted.  LinkedHashMap: insertion order.</pre>
+<h3>HashSet</h3>
+<pre>Set&lt;Integer&gt; set = new HashSet&lt;&gt;();
+set.add(1);                        // false if already there
+set.contains(1); set.remove(1); set.size();
+Set&lt;Integer&gt; sorted = new TreeSet&lt;&gt;();</pre>
+<h3>Stack and Queue (use ArrayDeque)</h3>
+<pre>Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+stack.push(1); stack.peek(); stack.pop(); stack.isEmpty();
+
+Queue&lt;Integer&gt; queue = new ArrayDeque&lt;&gt;();
+queue.offer(1); queue.peek(); queue.poll();</pre>
+<h3>PriorityQueue (heap)</h3>
+<pre>PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();
+PriorityQueue&lt;Integer&gt; maxHeap = new PriorityQueue&lt;&gt;(Collections.reverseOrder());
+PriorityQueue&lt;int[]&gt; byFirst = new PriorityQueue&lt;&gt;((x, y) -&gt; Integer.compare(x[0], y[0]));
+minHeap.offer(3); minHeap.peek(); minHeap.poll();</pre>
+<h3>Linked list and tree nodes</h3>
+<pre>class ListNode { int data; ListNode next;  ListNode(int d) { data = d; } }
+class Node     { int data; Node left, right; Node(int d) { data = d; } }</pre>
+<h3>Sorting objects and streams</h3>
+<pre>people.sort(Comparator.comparing(Person::getAge).thenComparing(Person::getName));
+
+List&lt;Integer&gt; even = list.stream()
+    .filter(x -&gt; x % 2 == 0)
+    .map(x -&gt; x * x)
+    .collect(Collectors.toList());          // import java.util.stream.*;
+int sum = list.stream().mapToInt(Integer::intValue).sum();
+Map&lt;String, Long&gt; count = words.stream()
+    .collect(Collectors.groupingBy(w -&gt; w, Collectors.counting()));</pre>
+
+<h2 id="oop">OOP</h2>
+<pre>interface Shape { double area(); }
+
+abstract class Base implements Shape {
+    protected String name;
+    abstract void draw();
+}
+
+class Circle extends Base {
+    private final double r;
+    Circle(double r) { super(); this.r = r; }
+    @Override public double area() { return Math.PI * r * r; }
+    @Override void draw() { }
+}
+
+record Point(int x, int y) { }          // Java 16+
+enum Color { RED, GREEN }
+
+try { risky(); }
+catch (IOException e) { throw new RuntimeException(e); }
+finally { /* always runs */ }
+
+class NotFoundException extends RuntimeException {
+    NotFoundException(String msg) { super(msg); }
+}
+
+Thread t = new Thread(() -&gt; System.out.println("run"));
+t.start(); t.join();                    // join throws InterruptedException</pre>
+
+<h2 id="spring">Spring Boot: one complete slice</h2>
+<pre>@SpringBootApplication
+public class App {
+    public static void main(String[] args) { SpringApplication.run(App.class, args); }
+}
+
+@Entity
+class User {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(nullable = false, unique = true)
+    private String email;
+    // constructors, getters, setters
+}
+
+interface UserRepository extends JpaRepository&lt;User, Long&gt; {
+    Optional&lt;User&gt; findByEmail(String email);
+}
+
+@Service
+class UserService {
+    private final UserRepository repo;
+    UserService(UserRepository repo) { this.repo = repo; }   // constructor injection
+
+    @Transactional
+    User create(User u) { return repo.save(u); }
+
+    User find(Long id) {
+        return repo.findById(id).orElseThrow(() -&gt; new NotFoundException("user " + id));
+    }
+}
+
+@RestController
+@RequestMapping("/api/users")
+class UserController {
+    private final UserService service;
+    UserController(UserService service) { this.service = service; }
+
+    @GetMapping("/{id}")
+    User get(@PathVariable Long id) { return service.find(id); }
+
+    @PostMapping
+    ResponseEntity&lt;User&gt; create(@Valid @RequestBody User u) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(u));
+    }
+}
+
+@RestControllerAdvice
+class Errors {
+    @ExceptionHandler(NotFoundException.class)
+    ResponseEntity&lt;String&gt; notFound(NotFoundException e) {
+        return ResponseEntity.status(404).body(e.getMessage());
+    }
+}</pre>
+<p class="mut">In an interview, say you would use DTOs instead of exposing the entity. application.properties:</p>
+<pre>server.port=8080
+spring.datasource.url=jdbc:postgresql://localhost:5432/db
+spring.datasource.username=app
+spring.datasource.password=${DB_PASSWORD}
+spring.jpa.hibernate.ddl-auto=validate</pre>
+
+<h2 id="tips">Memory tips</h2>
+<div class="card"><h3>The declaration formula</h3><p><code>Interface&lt;Type&gt; name = new Class&lt;&gt;();</code><br>List → ArrayList, Map → HashMap, Set → HashSet, Deque / Queue → ArrayDeque, heap → PriorityQueue.</p></div>
+<div class="card"><h3>Verbs by structure</h3><table>
+<tr><th>Structure</th><th>Add</th><th>Look</th><th>Remove</th></tr>
+<tr><td>List</td><td>add</td><td>get</td><td>remove</td></tr>
+<tr><td>Map</td><td>put</td><td>get</td><td>remove</td></tr>
+<tr><td>Set</td><td>add</td><td>contains</td><td>remove</td></tr>
+<tr><td>Stack</td><td>push</td><td>peek</td><td>pop</td></tr>
+<tr><td>Queue / heap</td><td>offer</td><td>peek</td><td>poll</td></tr></table></div>
+<div class="card"><h3>Length or size?</h3><p>Array: <code>length</code>. String: <code>length()</code>. Collection: <code>size()</code>.</p></div>
+<div class="card"><h3>Short phrases</h3><ul>
+<li><b>APIE</b> (4 OOP pillars): Abstraction, Polymorphism, Inheritance, Encapsulation.</li>
+<li><b>SOLID</b>: Single responsibility, Open/closed, Liskov substitution, Interface segregation, Dependency inversion.</li>
+<li><b>ACID</b>: Atomicity, Consistency, Isolation, Durability.</li>
+<li><b>Layers</b>: Controller talks, Service thinks, Repository stores.</li>
+<li><b>final / finally / finalize</b>: cannot change / always runs / old GC hook, deprecated.</li>
+<li><b>Seen it before?</b> HashMap or HashSet. <b>Last thing first?</b> Stack. <b>Level by level?</b> Queue. <b>Smallest again and again?</b> Heap.</li>
+<li><b>Linked list</b>: save next before you change it.</li>
+<li><b>Tree</b>: null case, left, right, combine.</li></ul></div>
+<div class="card"><h3>How to make it stick</h3><ol>
+<li>Recall, do not reread: close the page and write it.</li>
+<li>Repeat at growing gaps: now, after 30 minutes, after lunch.</li>
+<li>Explain it out loud as if teaching a friend.</li>
+<li>Draw it: arrows for lists, circles for trees.</li>
+<li>Mark what you miss and redo only that.</li></ol></div>
+</main></body></html>

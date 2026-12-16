@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tree code step by step</title>
+<style>
+  :root { --ink:#1b2826; --muted:#65716d; --line:#d9e2dc; --paper:#fff; --bg:#f6f8f5; --green:#17694f; --mint:#e8f4ed; --navy:#172b28; --amber:#ffd166; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,sans-serif; }
+  .wrap { max-width:1150px; margin:auto; padding:20px 16px 40px; }
+  h1 { margin:0 0 4px; font-size:28px; }
+  h2 { margin:0 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+  .sub { margin:0 0 16px; color:var(--muted); }
+  .card { background:var(--paper); border:1px solid var(--line); border-radius:11px; padding:14px; min-width:0; }
+  .ideas { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+  .ideas b { display:block; color:var(--green); }
+  .ideas .card { font-size:14px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+  button, input, select { font:inherit; border:1px solid var(--line); border-radius:7px; padding:7px 12px; background:#fff; color:var(--ink); }
+  button { cursor:pointer; }
+  button.main { background:var(--green); border-color:var(--green); color:#fff; font-weight:700; }
+  button:disabled { opacity:.4; cursor:default; }
+  input[type=text] { width:220px; }
+  input[type=range] { flex:1; min-width:140px; padding:0; }
+  #say { background:var(--mint); border-left:5px solid var(--green); border-radius:7px; padding:12px 14px; min-height:78px; margin-bottom:12px; font-size:17px; }
+  .cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+  .stackcol { display:grid; gap:12px; align-content:start; min-width:0; }
+  pre { margin:0; background:var(--navy); color:#e2f0e9; border-radius:8px; padding:10px 0; overflow:auto; font:13px/1.75 ui-monospace,monospace; }
+  pre span { display:block; padding:0 12px; white-space:pre; }
+  pre span.on { background:var(--amber); color:#111; font-weight:700; }
+  svg { width:100%; height:auto; max-height:380px; display:block; }
+  .edge { stroke:#8aa598; stroke-width:2; }
+  .node circle { fill:#fff; stroke:var(--green); stroke-width:2; }
+  .node text, .nil text { text-anchor:middle; dominant-baseline:central; font:700 15px ui-monospace,monospace; fill:var(--ink); }
+  .node.current circle { fill:var(--amber); stroke:#a87400; stroke-width:4; }
+  .node.printed circle { fill:#b9e3c9; }
+  .node.printed.current circle { fill:var(--amber); }
+  .node.loose circle { stroke-dasharray:5 4; }
+  .nil rect { fill:var(--amber); stroke:#a87400; stroke-width:2; }
+  .nil text { font-size:12px; }
+  #calls { max-height:460px; overflow:auto; position:relative; font:13px ui-monospace,monospace; }
+  #drawing { max-height:520px; overflow:auto; }
+  #drawing svg { max-width:none; max-height:none; margin:auto; font:12px ui-monospace,monospace; }
+  #drawing rect { fill:#f1f4f2; stroke:#8aa598; stroke-width:1.5; }
+  #drawing .running rect { fill:var(--amber); stroke:#a87400; stroke-width:3; }
+  #drawing .done rect { fill:#d5eee0; stroke:var(--green); }
+  #drawing text { text-anchor:middle; fill:var(--ink); }
+  #drawing .down { stroke:#47574f; stroke-width:1.6; fill:none; }
+  #drawing .up { stroke:var(--green); stroke-width:2; fill:none; stroke-dasharray:5 4; }
+  #drawing .side { fill:var(--muted); font-size:11px; }
+  .legend { margin:0 0 8px; font-size:13px; color:var(--muted); }
+  #calls ul { list-style:none; margin:0; padding:0 0 0 18px; border-left:2px dashed #a9bcb1; }
+  .call { border:1px solid var(--line); border-radius:7px; padding:6px 9px; margin-top:7px; background:#fff; }
+  .call small { display:block; font-size:12px; color:var(--muted); }
+  .call.waiting { background:#f1f4f2; }
+  .call.running { border:2px solid #a87400; background:#fff5da; }
+  .call.done { border-color:#75a98a; background:var(--mint); }
+  .call.done small { color:var(--green); font-weight:700; }
+  #out { font:700 20px ui-monospace,monospace; min-height:31px; word-spacing:6px; }
+  #err { color:#a32b1f; font-size:14px; }
+  @media (max-width:760px) { .cols, .ideas { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Your tree code, one line at a time</h1>
+  <p class="sub">Press <b>Next</b> (or the → key) and read the green box. It explains the highlighted line.</p>
+
+  <div class="ideas">
+    <div class="card"><b>1. root = “where I am now”</b>Inside <code>insert</code>, root is not always the top of the tree. It is the node this call is looking at.</div>
+    <div class="card"><b>2. Calls wait for each other</b>When a method calls itself, the old call pauses. It continues after the new call returns.</div>
+    <div class="card"><b>3. return gives a node back</b>The parent catches it with <code>root.left = ...</code> or <code>root.right = ...</code>. That makes the link.</div>
+  </div>
+
+  <div class="bar">
+    <label for="values">Numbers:</label>
+    <input type="text" id="values" value="8 3 10 1 6 14">
+    <button id="build">Build</button>
+    <button data-preset="8 3 10 1 6 14">Balanced example</button>
+    <button data-preset="1 2 5 3 6 4">Your input.txt</button>
+    <span id="err" role="alert"></span>
+  </div>
+
+  <div class="bar">
+    <button id="back">← Back</button>
+    <button id="next" class="main">Next →</button>
+    <button id="play">▶ Play</button>
+    <select id="chapter" aria-label="Jump to a part"></select>
+    <span id="count"></span>
+    <input type="range" id="slider" min="0" value="0" aria-label="Step">
+  </div>
+
+  <div id="say" aria-live="polite"></div>
+
+  <div class="cols">
+    <div class="stackcol">
+      <div class="card"><h2 id="codetitle">Code</h2><pre id="code"></pre></div>
+      <div class="card"><h2>Call tree</h2>
+        <div class="bar"><button id="asDrawing">Drawing</button><button id="asList">List</button></div>
+        <p class="legend" id="legend">Solid arrow ↓ = a call. Dashed green arrow ↑ = it returned.</p>
+        <div id="drawing"></div><div id="calls" hidden></div></div>
+    </div>
+    <div class="stackcol">
+      <div class="card"><h2>Tree</h2><svg id="tree" role="img" aria-label="The binary tree being built"></svg></div>
+      <div class="card"><h2>Output</h2><div id="out"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CODE = {
+  insert: [
+    "public static Node insert(Node root, int data) {",
+    "    if (root == null) {",
+    "        return new Node(data);",
+    "    }",
+    "    if (data <= root.data) {",
+    "        root.left = insert(root.left, data);",
+    "    } else {",
+    "        root.right = insert(root.right, data);",
+    "    }",
+    "    return root;",
+    "}"
+  ],
+  preOrder: [
+    "public static void preOrder(Node root) {",
+    "    if (root == null) {",
+    "        return;",
+    "    }",
+    "    System.out.print(root.data + \" \");",
+    "    preOrder(root.left);",
+    "    preOrder(root.right);",
+    "}"
+  ],
+  inOrder: [
+    "public static void inOrder(Node root) {",
+    "    if (root == null) {",
+    "        return;",
+    "    }",
+    "    inOrder(root.left);",
+    "    System.out.print(root.data + \" \");",
+    "    inOrder(root.right);",
+    "}"
+  ],
+  postOrder: [
+    "public static void postOrder(Node root) {",
+    "    if (root == null) {",
+    "        return;",
+    "    }",
+    "    postOrder(root.left);",
+    "    postOrder(root.right);",
+    "    System.out.print(root.data + \" \");",
+    "}"
+  ]
+};
+
+let steps = [], chapters = [], layout = [], finals = {}, at = 0, timer = null;
+
+function buildSteps(values) {
+  const nodes = [], stack = [], out = [], printed = [];
+  let rootId = null, top = null;
+  steps = []; chapters = []; finals = {};
+
+  function snap(method, line, say, extra = {}) {
+    steps.push({ method, line, say, rootId, current: null, nil: null, ...extra,
+      nodes: nodes.map(n => ({ ...n })), calls: top && JSON.parse(JSON.stringify(top, (k, v) => k === "up" ? undefined : v)),
+      active: stack.length ? stack[stack.length - 1].key : null, out: out.slice(), printed: printed.slice() });
+  }
+  const name = id => id === null ? "null" : "node " + nodes[id].data;
+  let keys = 0;
+  function open(text, where) {
+    const call = { key: keys++, text, where, kids: [], note: "" , done: false };
+    if (stack.length) stack[stack.length - 1].kids.push(call);
+    else { top = call; finals[call.key] = call; }
+    stack.push(call);
+    return call;
+  }
+
+  function insert(id, data, parent, side) {
+    const call = open("insert(" + name(id) + ", " + data + ")", side ? "root." + side + " = " : "root = ");
+    const here = { current: id, nil: id === null ? { parent, side } : null };
+    snap("insert", 0, "A new call starts. <b>root</b> is " + (id === null ? "<b>null</b> (an empty spot)" : "<b>" + name(id) + "</b>") + " and <b>data</b> is " + data + ".", here);
+    snap("insert", 1, id === null
+      ? "Is root null? <b>YES.</b> We found the empty spot where " + data + " belongs."
+      : "Is root null? <b>No</b>, there is a node here (" + nodes[id].data + "). Skip the if block.", here);
+
+    if (id === null) {
+      const fresh = nodes.length;
+      nodes.push({ data, left: null, right: null });
+      call.done = true;
+      call.note = "returned new node " + data;
+      snap("insert", 2, "Create node <b>" + data + "</b> and <b>return</b> it. It is not linked yet (dashed circle). The caller will link it.", { current: fresh });
+      stack.pop();
+      return { id: fresh, call };
+    }
+
+    const goLeft = data <= nodes[id].data;
+    const dir = goLeft ? "left" : "right";
+    snap("insert", 4, "Is " + data + " &lt;= " + nodes[id].data + "? <b>" + (goLeft ? "YES, go left." : "No, go right.") + "</b>", { current: id });
+    const line = goLeft ? 5 : 7;
+    const child = nodes[id][dir];
+    snap("insert", line, "Call insert again on the <b>" + dir + "</b> child (" + name(child) + "). This call <b>pauses here</b> and waits for the answer.", { current: id });
+    const { id: result, call: inner } = insert(child, data, id, dir);
+    nodes[id][dir] = result;
+    inner.note = "returned " + name(result) + " → stored in " + name(id) + "." + dir;
+    snap("insert", line, "Back at node " + nodes[id].data + ". The call returned <b>" + name(result) + "</b>, so store it in root." + dir + "." +
+      (child === null ? " <b>Now the new node is linked!</b>" : " It is the same child as before, so nothing changes."), { current: id });
+    call.done = true;
+    call.note = "returned node " + nodes[id].data;
+    snap("insert", 9, "Return node " + nodes[id].data + " to whoever called me, so their link stays the same.", { current: id });
+    stack.pop();
+    return { id, call };
+  }
+
+  const ORDERS = {
+    preOrder:  ["me", "left", "right"],
+    inOrder:   ["left", "me", "right"],
+    postOrder: ["left", "right", "me"]
+  };
+
+  function traverse(method, id, parent, side) {
+    const call = open(method + "(" + name(id) + ")", "");
+    const here = { current: id, nil: id === null ? { parent, side } : null };
+    snap(method, 0, "Call " + method + " on <b>" + name(id) + "</b>.", here);
+    snap(method, 1, id === null ? "Is it null? <b>YES.</b> Nothing to do here." : "Is it null? <b>No</b>, continue.", here);
+    if (id === null) {
+      call.done = true;
+      call.note = "empty spot: returned, nothing printed";
+      snap(method, 2, "<b>return</b>: go back to the parent and continue where it paused.", here);
+      stack.pop();
+      return;
+    }
+    ORDERS[method].forEach((part, i) => {
+      if (part === "me") {
+        out.push(nodes[id].data);
+        printed.push(id);
+        snap(method, 4 + i, "<b>Me:</b> print " + nodes[id].data + ".", { current: id });
+      } else {
+        snap(method, 4 + i, "Node " + nodes[id].data + ": <b>go " + part + "</b>, and wait until that whole side is done.", { current: id });
+        traverse(method, nodes[id][part], id, part);
+      }
+    });
+    call.done = true;
+    call.note = "finished";
+    snap(method, 7, "Node " + nodes[id].data + " is completely finished. Go back to the caller.", { current: id });
+    stack.pop();
+  }
+
+  values.forEach((value, i) => {
+    chapters.push({ label: (i + 1) + ". Insert " + value, start: steps.length });
+    const { id: newRoot, call } = insert(rootId, value, null, null);
+    rootId = newRoot;
+    call.note = "returned " + name(rootId) + " → stored in root (in Main)";
+    snap("insert", 9, "Back in Main: <code>root = Node.insert(root, " + value + ")</code> saves the top of the tree. <b>" + value + " is now in the tree.</b>");
+  });
+  Object.entries(ORDERS).forEach(([method, order]) => {
+    out.length = 0;
+    printed.length = 0;
+    top = null;
+    chapters.push({ label: "Print with " + method, start: steps.length });
+    traverse(method, rootId, null, null);
+    snap(method, 7, "<b>Done!</b> " + method + " means: " + order.join(", then ") + ". Result: <b>" + out.join(" ") + "</b>");
+  });
+
+  // Fixed positions taken from the final tree, so nodes never jump around.
+  layout = [];
+  let column = 0;
+  (function place(id, depth) {
+    if (id === null) return;
+    place(nodes[id].left, depth + 1);
+    layout[id] = { x: 50 + column++ * 62, y: 34 + depth * 68 };
+    place(nodes[id].right, depth + 1);
+  })(rootId, 0);
+}
+
+function draw(step) {
+  const width = Math.max(380, ...layout.map(p => p.x + 50));
+  const height = Math.max(...layout.map(p => p.y)) + 95;
+  const svg = document.getElementById("tree");
+  svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+  const shift = (width - (Math.max(...layout.map(p => p.x)) + 50)) / 2;
+  const linked = new Set(step.rootId === null ? [] : [step.rootId]);
+  let edges = "", circles = "";
+  step.nodes.forEach((n, id) => {
+    [n.left, n.right].forEach(child => {
+      if (child === null) return;
+      linked.add(child);
+      edges += `<line class="edge" x1="${layout[id].x}" y1="${layout[id].y}" x2="${layout[child].x}" y2="${layout[child].y}"/>`;
+    });
+  });
+  step.nodes.forEach((n, id) => {
+    const p = layout[id];
+    const classes = ["node"];
+    if (step.current === id) classes.push("current");
+    if (!linked.has(id)) classes.push("loose");
+    if (step.printed.includes(id)) classes.push("printed");
+    circles += `<g class="${classes.join(" ")}"><circle cx="${p.x}" cy="${p.y}" r="21"/><text x="${p.x}" y="${p.y}">${n.data}</text></g>`;
+  });
+  let nil = "";
+  if (step.nil) {
+    const { parent, side } = step.nil;
+    let x = width / 2 - shift, y = 34;
+    if (parent !== null) {
+      x = layout[parent].x + (side === "left" ? -32 : 32);
+      y = layout[parent].y + 55;
+      nil += `<line class="edge" stroke-dasharray="4 4" x1="${layout[parent].x}" y1="${layout[parent].y + 21}" x2="${x}" y2="${y - 11}"/>`;
+    }
+    nil += `<g class="nil"><rect x="${x - 22}" y="${y - 11}" width="44" height="22" rx="5"/><text x="${x}" y="${y}">null</text></g>`;
+  }
+  svg.innerHTML = `<g transform="translate(${shift},0)">${edges}${circles}${nil}</g>`;
+}
+
+function callHtml(call, active) {
+  const state = call.key === active ? "running" : call.done ? "done" : "waiting";
+  const note = call.note || (state === "running" ? "▶ running now" : "⏸ paused, waiting for the inner call");
+  const inner = call.kids.length ? `<ul>${call.kids.map(kid => `<li>${callHtml(kid, active)}</li>`).join("")}</ul>` : "";
+  return `<div class="call ${state}">${call.where}<b>${call.text}</b><small>${note}</small></div>${inner}`;
+}
+
+// Positions come from the finished call tree, so boxes never move while stepping.
+function placeCalls(root) {
+  const pos = {};
+  let leaf = 0;
+  (function place(call, depth, x) {
+    let px;
+    if (call.kids.length > 1) {
+      const xs = call.kids.map(kid => place(kid, depth + 1, 0));
+      px = (xs[0] + xs[xs.length - 1]) / 2;
+    } else if (call.kids.length === 1) {
+      // A single call (insert): lean towards the side it went.
+      px = place(call.kids[0], depth + 1, x + (call.kids[0].where.includes("left") ? -55 : 55));
+      px = x;
+    } else {
+      px = root.text.startsWith("insert") ? x : leaf++ * 124;
+    }
+    pos[call.key] = { x: px, y: 80 + depth * 92 };
+    return px;
+  })(root, 0, 0);
+  return pos;
+}
+
+function drawCalls(step) {
+  const holder = document.getElementById("drawing");
+  const mainRunning = step.active === null;
+  const pos = step.calls ? placeCalls(finals[step.calls.key]) : {};
+  const all = Object.values(pos);
+  const min = Math.min(0, ...all.map(p => p.x)) - 75;
+  const max = Math.max(0, ...all.map(p => p.x)) + 75;
+  const width = Math.max(max - min, 320);
+  const height = Math.max(80, ...all.map(p => p.y)) + 40;
+  const left = min - (width - (max - min)) / 2;
+  let arrows = "", boxes = "", focus = null;
+
+  function box(x, y, state, first, second) {
+    if (state === "running") focus = { x: x - left, y };
+    boxes += `<g class="${state}"><rect x="${x - 58}" y="${y - 22}" width="116" height="44" rx="8"/>` +
+      `<text x="${x}" y="${y - 4}" font-weight="700">${first}</text><text x="${x}" y="${y + 13}">${second}</text></g>`;
+  }
+  function link(from, to, label, done) {
+    const x1 = from.x, y1 = from.y + 22, x2 = to.x, y2 = to.y - 22;
+    arrows += `<path class="down" marker-end="url(#tip)" d="M${x1 - 7},${y1} L${x2 - 7},${y2}"/>`;
+    if (done) arrows += `<path class="up" marker-end="url(#back)" d="M${x2 + 9},${y2} L${x1 + 9},${y1}"/>`;
+    const side = x2 < x1 ? -30 : 32;
+    arrows += `<text class="side" x="${(x1 + x2) / 2 + side}" y="${(y1 + y2) / 2 + 4}">${label}</text>`;
+  }
+  const mainAt = { x: step.calls ? pos[step.calls.key].x : 0, y: 26 };
+  box(mainAt.x, mainAt.y, mainRunning ? "running" : "waiting", "main", mainRunning ? "▶ running" : "⏸ waiting");
+
+  if (step.calls) (function walk(call, parent) {
+    const me = pos[call.key];
+    const state = call.key === step.active ? "running" : call.done ? "done" : "waiting";
+    const returned = !call.note ? "" : call.note.startsWith("returned ") ? "↩ " + call.note.split(" → ")[0].slice(9)
+      : call.note.startsWith("empty") ? "↩ (empty)" : "↩ done";
+    link(parent, me, call.where.includes("left") ? "left" : call.where.includes("right") ? "right" : "", call.done);
+    const text = call.text.replace("node ", "");
+    box(me.x, me.y, state, text, returned || (state === "running" ? "▶ running" : "⏸ waiting"));
+    // Traversals have no assignment, so label left/right by call order.
+    call.kids.forEach((kid, i) => walk(!call.text.startsWith("insert") ? { ...kid, where: i ? "right" : "left" } : kid, me));
+  })(step.calls, mainAt);
+
+  const tip = (id, color) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="${color}"/></marker>`;
+  holder.innerHTML = `<svg width="${width}" height="${height}" viewBox="${left} 0 ${width} ${height}" style="width:${width}px;height:${height}px"><defs>${tip("tip", "#47574f")}${tip("back", "#17694f")}</defs>${arrows}${boxes}</svg>`;
+  if (focus) {
+    holder.scrollLeft = focus.x - holder.clientWidth / 2;
+    holder.scrollTop = focus.y - holder.clientHeight / 2;
+  }
+}
+
+function setView(drawing) {
+  document.getElementById("drawing").hidden = !drawing;
+  document.getElementById("legend").hidden = !drawing;
+  document.getElementById("calls").hidden = drawing;
+  document.getElementById("asDrawing").className = drawing ? "main" : "";
+  document.getElementById("asList").className = drawing ? "" : "main";
+  show(at);
+}
+
+function show(index) {
+  at = Math.min(Math.max(index, 0), steps.length - 1);
+  const step = steps[at];
+  document.getElementById("say").innerHTML = step.say;
+  document.getElementById("codetitle").textContent = "Node.java: " + step.method;
+  document.getElementById("code").innerHTML = CODE[step.method]
+    .map((text, i) => `<span class="${i === step.line ? "on" : ""}">${text.replace(/</g, "&lt;")}</span>`).join("");
+  draw(step);
+  const box = document.getElementById("calls");
+  // main() is always the outermost call: it starts insert and preOrder.
+  const mainRunning = step.active === null;
+  box.innerHTML = `<div class="call ${mainRunning ? "running" : "waiting"}"><b>main(args)</b><small>${mainRunning ? "▶ running now: the call below has returned" : "⏸ paused, waiting for " + step.method + " to finish"}</small></div>` +
+    (step.calls ? `<ul><li>${callHtml(step.calls, step.active)}</li></ul>` : "");
+  const running = box.querySelector(".running");
+  box.scrollTop = running ? running.offsetTop - box.clientHeight / 2 : box.scrollHeight;
+  drawCalls(step);
+  document.getElementById("out").textContent = step.out.join(" ");
+  document.getElementById("count").textContent = "Step " + (at + 1) + " / " + steps.length;
+  document.getElementById("slider").value = at;
+  document.getElementById("back").disabled = at === 0;
+  document.getElementById("next").disabled = at === steps.length - 1;
+  let current = 0;
+  chapters.forEach((c, i) => { if (c.start <= at) current = i; });
+  document.getElementById("chapter").value = chapters[current].start;
+}
+
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  document.getElementById("play").textContent = "▶ Play";
+}
+
+function build() {
+  stop();
+  const parts = document.getElementById("values").value.trim().split(/[\s,]+/);
+  const values = parts.map(Number);
+  const valid = parts[0] !== "" && values.length <= 10 && values.every(v => Number.isInteger(v) && Math.abs(v) <= 999);
+  document.getElementById("err").textContent = valid ? "" : "Use 1 to 10 whole numbers between -999 and 999.";
+  if (!valid) return;
+  buildSteps(values);
+  document.getElementById("slider").max = steps.length - 1;
+  document.getElementById("chapter").innerHTML = chapters.map(c => `<option value="${c.start}">${c.label}</option>`).join("");
+  show(0);
+}
+
+document.getElementById("build").onclick = build;
+document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => {
+  document.getElementById("values").value = b.dataset.preset;
+  build();
+});
+document.getElementById("next").onclick = () => { stop(); show(at + 1); };
+document.getElementById("back").onclick = () => { stop(); show(at - 1); };
+document.getElementById("slider").oninput = e => { stop(); show(Number(e.target.value)); };
+document.getElementById("chapter").onchange = e => { stop(); show(Number(e.target.value)); };
+document.getElementById("play").onclick = () => {
+  if (timer) return stop();
+  document.getElementById("play").textContent = "⏸ Pause";
+  timer = setInterval(() => { if (at === steps.length - 1) stop(); else show(at + 1); }, 1400);
+};
+document.getElementById("values").onkeydown = e => { if (e.key === "Enter") build(); };
+document.addEventListener("keydown", e => {
+  if (["INPUT", "SELECT"].includes(e.target.tagName)) return;
+  if (e.key === "ArrowRight") { stop(); show(at + 1); }
+  if (e.key === "ArrowLeft") { stop(); show(at - 1); }
+});
+document.getElementById("asDrawing").onclick = () => setView(true);
+document.getElementById("asList").onclick = () => setView(false);
+
+build();
+setView(true);
+</script>
+</body>
+</html>

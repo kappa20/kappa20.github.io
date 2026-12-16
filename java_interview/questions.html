@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java and Spring interview questions</title><link rel="stylesheet" href="study.css"></head><body>
+<nav class="bar"><a href="index.html">Home</a><a href="#g0">Java basics</a><a href="#g1">OOP</a><a href="#g2">Collections</a><a href="#g3">Exceptions</a><a href="#g4">Spring and Spring Boot</a><a href="#g5">JPA</a><a href="#g6">About you</a></nav>
+<main>
+<h1>Most common interview questions</h1>
+<p class="mut">Answer out loud first, then open to check.</p>
+<h2 id="g0">Java basics</h2>
+<details><summary>JDK, JRE, JVM?</summary><p>The JVM runs bytecode. The JRE is the JVM plus libraries. The JDK is the JRE plus tools such as javac.</p></details>
+<details><summary>Why is Java platform independent?</summary><p>javac produces bytecode, and each operating system has its own JVM that runs it.</p></details>
+<details><summary>Is Java pass by value or by reference?</summary><p>Always by value. For objects the value copied is the reference: you can change the object, but reassigning the parameter does not affect the caller.</p></details>
+<details><summary>== versus equals()?</summary><p>== compares primitives by value and objects by identity. equals() compares content when the class overrides it.</p></details>
+<details><summary>Why are Strings immutable?</summary><p>Safe sharing in the string pool, thread safety, a cached hash code, and security for things like paths and class names.</p></details>
+<details><summary>String, StringBuilder, StringBuffer?</summary><p>String is immutable. StringBuilder is mutable and not synchronized (use it by default). StringBuffer is synchronized.</p></details>
+<details><summary>int versus Integer?</summary><p>int is a primitive. Integer is an object that can be null. Values -128 to 127 are cached, so == may look right and then fail for bigger numbers.</p></details>
+<details><summary>final, finally, finalize?</summary><p>final: cannot be reassigned, overridden or extended. finally: block that runs after try. finalize: deprecated garbage collection hook.</p></details>
+<details><summary>What does static mean?</summary><p>It belongs to the class, not to an object. A static method has no this and cannot directly use instance fields.</p></details>
+<details><summary>Stack versus heap?</summary><p>Each thread has a stack with method frames and local variables. Objects live on the shared heap, cleaned by the garbage collector.</p></details>
+<details><summary>How does garbage collection work?</summary><p>It frees objects that are no longer reachable from roots such as stacks and static fields. The default collector is G1, organised around young and old objects.</p></details>
+<h2 id="g1">OOP</h2>
+<details><summary>The four pillars of OOP?</summary><p>Encapsulation: hide state behind methods. Inheritance: reuse a parent class. Polymorphism: one call, many behaviours. Abstraction: expose what, hide how.</p></details>
+<details><summary>Overloading versus overriding?</summary><p>Overloading: same name, different parameters, chosen at compile time. Overriding: subclass redefines the same signature, chosen at run time.</p></details>
+<details><summary>Abstract class versus interface?</summary><p>A class extends one abstract class but implements many interfaces. An abstract class can hold instance state and constructors. An interface is a contract, with default and static methods allowed.</p></details>
+<details><summary>Composition versus inheritance?</summary><p>Composition is has-a, inheritance is is-a. Prefer composition: it is looser and easier to change and test.</p></details>
+<details><summary>Access modifiers?</summary><p>private: the class. No modifier: the package. protected: package and subclasses. public: everywhere.</p></details>
+<details><summary>What is SOLID?</summary><p>Single responsibility, Open/closed, Liskov substitution, Interface segregation, Dependency inversion.</p></details>
+<details><summary>Which design patterns do you know?</summary><p>Singleton (one instance), Factory (create without naming the class), Builder (step by step), Strategy (swap algorithms), Observer (notify subscribers). Give one example you used.</p></details>
+<details><summary>How do you make a class immutable?</summary><p>final class, private final fields, no setters, copy mutable objects on the way in and out. A record helps.</p></details>
+<h2 id="g2">Collections</h2>
+<details><summary>ArrayList versus LinkedList?</summary><p>ArrayList: array inside, get in O(1), insert in the middle O(n). LinkedList: nodes, get O(n), add and remove at the ends O(1). ArrayList is usually faster.</p></details>
+<details><summary>How does HashMap work?</summary><p>hashCode picks a bucket, equals finds the key inside it. Collisions are chained; a long chain (8 or more, in a large enough table) becomes a tree. It resizes when size passes 0.75 of capacity (default 16).</p></details>
+<details><summary>The equals and hashCode contract?</summary><p>Equal objects must have the same hashCode. Override both together, or a HashMap may not find your key.</p></details>
+<details><summary>HashMap, TreeMap, LinkedHashMap?</summary><p>HashMap: no order, O(1) average. TreeMap: sorted keys, O(log n). LinkedHashMap: insertion order.</p></details>
+<details><summary>HashMap versus Hashtable versus ConcurrentHashMap?</summary><p>HashMap is not thread safe. Hashtable locks everything (legacy). ConcurrentHashMap locks small parts and is the choice for threads.</p></details>
+<details><summary>HashSet: how does it work?</summary><p>It uses a HashMap internally, with your element as the key.</p></details>
+<details><summary>Comparable versus Comparator?</summary><p>Comparable: compareTo inside the class, the natural order. Comparator: a separate object for any other order.</p></details>
+<details><summary>Fail-fast iterator?</summary><p>Changing a collection while iterating it throws ConcurrentModificationException. Use iterator.remove() or removeIf().</p></details>
+<h2 id="g3">Exceptions, Java 8+, concurrency</h2>
+<details><summary>Checked versus unchecked exceptions?</summary><p>Checked (IOException) must be caught or declared. Unchecked extend RuntimeException (NullPointerException) and usually mean a programming error.</p></details>
+<details><summary>Error versus Exception?</summary><p>An Error (OutOfMemoryError) is a serious JVM problem you normally do not handle. An Exception is something the program can handle.</p></details>
+<details><summary>What is try-with-resources?</summary><p>try (var r = ...) closes the resource automatically, for anything AutoCloseable.</p></details>
+<details><summary>What did Java 8 add?</summary><p>Lambdas, streams, Optional, default methods in interfaces, the java.time API.</p></details>
+<details><summary>What is a functional interface?</summary><p>An interface with one abstract method, so a lambda can implement it: Function, Predicate, Consumer, Supplier.</p></details>
+<details><summary>map versus flatMap?</summary><p>map turns each element into one result. flatMap turns each into a stream and flattens them.</p></details>
+<details><summary>Intermediate versus terminal stream operations?</summary><p>filter and map are lazy and return a stream. collect, forEach, count and reduce run the pipeline.</p></details>
+<details><summary>Process versus thread?</summary><p>A process has its own memory. Threads of one process share the heap.</p></details>
+<details><summary>What does synchronized do?</summary><p>Only one thread at a time holds the object's lock and runs the block.</p></details>
+<details><summary>volatile?</summary><p>Writes are visible to other threads. It does not make count++ atomic: use AtomicInteger or a lock.</p></details>
+<details><summary>What is a deadlock?</summary><p>Two threads each wait for a lock the other holds. Avoid it by taking locks in the same order.</p></details>
+<h2 id="g4">Spring and Spring Boot</h2>
+<details><summary>Spring versus Spring Boot?</summary><p>Spring provides dependency injection and modules. Spring Boot adds auto-configuration, starters and an embedded server so you can run quickly.</p></details>
+<details><summary>What are IoC and dependency injection?</summary><p>The container creates objects and gives them their dependencies, instead of each class creating them itself.</p></details>
+<details><summary>What is a bean?</summary><p>An object created and managed by the Spring container.</p></details>
+<details><summary>@Component, @Service, @Repository, @Controller?</summary><p>All register beans. The names show the layer. @Repository also translates database exceptions.</p></details>
+<details><summary>Why constructor injection?</summary><p>Dependencies are explicit, can be final, and the class is easy to test without Spring.</p></details>
+<details><summary>Bean scopes?</summary><p>singleton (default, one per container), prototype (new each time), request and session for web apps.</p></details>
+<details><summary>Is a singleton bean thread safe?</summary><p>Not automatically. Keep it stateless.</p></details>
+<details><summary>What is @SpringBootApplication?</summary><p>@Configuration, @ComponentScan and @EnableAutoConfiguration together.</p></details>
+<details><summary>How does auto-configuration work?</summary><p>Boot looks at the classpath, existing beans and properties, and creates sensible beans. Your own bean usually takes priority.</p></details>
+<details><summary>@Controller versus @RestController?</summary><p>@RestController is @Controller plus @ResponseBody: return values are written as JSON.</p></details>
+<details><summary>@PathVariable, @RequestParam, @RequestBody?</summary><p>Part of the path (/users/5), a query parameter (?page=2), the JSON body.</p></details>
+<details><summary>How do you handle errors in a REST API?</summary><p>@RestControllerAdvice with @ExceptionHandler methods that return the right status.</p></details>
+<details><summary>What are profiles?</summary><p>Different settings per environment: application-dev.properties, activated with spring.profiles.active=dev.</p></details>
+<details><summary>What is Actuator?</summary><p>Endpoints for health and metrics, such as /actuator/health.</p></details>
+<details><summary>How do you test a Spring Boot app?</summary><p>JUnit 5 and Mockito for services, @WebMvcTest for controllers, @DataJpaTest for repositories, @SpringBootTest for the whole app.</p></details>
+<h2 id="g5">JPA, REST, SQL</h2>
+<details><summary>What are JPA and Hibernate?</summary><p>JPA is the specification for mapping objects to tables. Hibernate is an implementation. Spring Data JPA writes repositories for you.</p></details>
+<details><summary>LAZY versus EAGER?</summary><p>LAZY loads a relation only when used. EAGER loads it at once. @OneToMany is LAZY by default, @ManyToOne is EAGER.</p></details>
+<details><summary>What is the N+1 problem?</summary><p>One query loads N rows, then one more query per row loads a relation. Fix with a fetch join or @EntityGraph.</p></details>
+<details><summary>What does @Transactional do?</summary><p>All database work commits together or rolls back. By default it rolls back on unchecked exceptions, not checked ones. A call from inside the same class skips it, because the proxy is bypassed.</p></details>
+<details><summary>GET, POST, PUT, PATCH, DELETE?</summary><p>Read, create, replace, partial update, delete. GET, PUT and DELETE are idempotent; POST is not.</p></details>
+<details><summary>Common HTTP status codes?</summary><p>200 OK, 201 Created, 204 No Content, 400 Bad Request, 401 not authenticated, 403 not allowed, 404 Not Found, 409 Conflict, 500 server error.</p></details>
+<details><summary>INNER JOIN versus LEFT JOIN?</summary><p>INNER keeps only matching rows. LEFT keeps all left rows, with NULL where nothing matches.</p></details>
+<details><summary>WHERE versus HAVING?</summary><p>WHERE filters rows before grouping. HAVING filters groups after GROUP BY.</p></details>
+<details><summary>What is an index?</summary><p>A structure that speeds up reads on a column, at the cost of slower writes and more space.</p></details>
+<details><summary>What is ACID?</summary><p>Atomicity, Consistency, Isolation, Durability.</p></details>
+<details><summary>Monolith versus microservices?</summary><p>One deployable is simple to build and run. Microservices deploy and scale separately but add network failures and complexity.</p></details>
+<h2 id="g6">About you</h2>
+<details><summary>Tell me about yourself.</summary><p>60 to 90 seconds: what you study, one or two projects and your part in them, why this role. Prepare it and say it aloud twice.</p></details>
+<details><summary>Describe a project you are proud of.</summary><p>Problem, your role, what you built, one difficulty, the result. Say I for your own work.</p></details>
+<details><summary>Tell me about a hard bug.</summary><p>What you saw, how you narrowed it down, the cause, the fix, what you changed so it does not return.</p></details>
+<details><summary>Why Oracle?</summary><p>Name something specific you have read about the team or product and link it to what you want to learn.</p></details>
+<details><summary>What if you do not know an answer?</summary><p>Say so, then reason aloud from what you do know. Do not invent.</p></details>
+<details><summary>Do you have questions for us?</summary><p>Ask two: what would my first weeks look like, and how does the team review code?</p></details>
+</main></body></html>

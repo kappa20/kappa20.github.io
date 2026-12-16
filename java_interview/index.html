@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A focused Java, binary tree, and Spring Boot interview prep sprint.">
+  <title>Oracle Interview Sprint | Java + Spring</title>
+  <link rel="stylesheet" href="focus.css">
+  <style>.grid>*{min-width:0}@media(max-width:700px){.grid.two{grid-template-columns:minmax(0,1fr)}pre{white-space:pre-wrap}}</style>
+</head>
+<body>
+  <header class="top">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="#top"><span class="mark">{ }</span><span><strong>Interview Sprint</strong><small>Java · Trees · Spring Boot</small></span></a>
+      <div class="nav-links"><a href="#study">Study</a><a href="#trees">Trees</a><a href="#problems">Practice</a><a href="#spring">Spring Boot</a><a class="all-lessons" href="revision.html">Full revision lab ↗</a></div>
+    </nav>
+  </header>
+  <main id="top" class="wrap">
+    <section class="hero">
+      <p class="eyebrow">ORACLE · TECHNICAL INTERVIEW PREP</p>
+      <h1>Know the basics.<br><span>Explain your thinking.</span></h1>
+      <p class="lead">A short, practical review for Java interviews: implement a binary tree, solve two classic tree problems, and refresh Spring Boot fundamentals.</p>
+      <a class="button" href="#trees">Start with trees <span aria-hidden="true">↓</span></a>
+      <div class="hero-meta"><span>~30 minute review</span><span>Java examples</span><span>2 HackerRank problems</span></div>
+    </section>
+
+    <section id="study" class="section" style="padding-bottom:0"><h2>Start here</h2><div class="grid two">
+      <a class="card" style="text-decoration:none" href="oracle-ds.html"><h3>20 problems, visualised →</h3><p>Arrays, lists, trees, stacks, queues, heap: drawings, Java code and what to say.</p></a>
+      <a class="card" style="text-decoration:none" href="cheatsheet.html"><h3>Declarations and memory tips →</h3><p>HashMap, HashSet, stacks, heaps, Spring, and a plan for interview day.</p></a>
+      <a class="card" style="text-decoration:none" href="questions.html"><h3>70 interview questions →</h3><p>Java, OOP, collections, Spring, SQL and questions about you.</p></a>
+      <a class="card" style="text-decoration:none" href="qcm.html"><h3>QCM: 88 questions →</h3><p>Java and Spring multiple choice. Redo only your mistakes.</p></a>
+      <a class="card" style="text-decoration:none" href="revision.html"><h3>Revision lab →</h3><p>13 lessons with quizzes, flashcards and code exercises.</p></a>
+      <a class="card" style="text-decoration:none" href="tree-visualizer.html"><h3>Tree code step by step →</h3><p>Watch traversal code run line by line.</p></a>
+      <a class="card" style="text-decoration:none" href="traversal-quiz.html"><h3>Which traversal? →</h3><p>Guess the traversal from its output.</p></a>
+    </div></section>
+
+    <section id="trees" class="section">
+      <div class="section-heading"><div><p class="eyebrow">01 · DATA STRUCTURES</p><h2>Binary trees in Java</h2></div><p>Be ready to draw a tree, trace a traversal, and explain the runtime.</p></div>
+      <div class="grid two">
+        <article class="card tree-card">
+          <h3>What is a tree?</h3>
+          <p>A tree is made of nodes linked by references. Each node has at most one parent. The top node is the <strong>root</strong>; a node with no children is a <strong>leaf</strong>.</p>
+          <div class="tree-diagram" role="img" aria-label="Binary search tree with root 8, children 3 and 10, and grandchildren 1, 6, and 14">
+            <div class="tree-row"><span class="node root">8</span></div>
+            <div class="tree-row"><span class="node">3</span><span class="node">10</span></div>
+            <div class="tree-row"><span class="node">1</span><span class="node">6</span><span class="node">14</span></div>
+          </div>
+          <p class="caption">In a binary search tree (BST), values to the left are smaller and values to the right are larger.</p>
+        </article>
+        <article class="card">
+          <h3>Build a simple BST</h3>
+          <p>Each node stores a value plus links to its left and right children. Insertion follows the BST ordering rule.</p>
+          <pre><code>class Node {
+    int data;
+    Node left, right;
+
+    Node(int data) {
+        this.data = data;
+    }
+}
+
+Node insert(Node root, int value) {
+    if (root == null) return new Node(value);
+    if (value &lt; root.data)
+        root.left = insert(root.left, value);
+    else if (value &gt; root.data)
+        root.right = insert(root.right, value);
+    return root;
+}</code></pre>
+          <p class="caption">This version ignores duplicate values. Mention how you would handle duplicates if asked.</p>
+        </article>
+      </div>
+      <div class="grid two below">
+        <article class="card">
+          <h3>Three DFS traversals</h3>
+          <ul class="compact-list"><li><code>inorder</code>: left, node, right → sorted order for a BST</li><li><code>preorder</code>: node, left, right</li><li><code>postorder</code>: left, right, node</li></ul>
+          <pre><code>void inorder(Node node) {
+    if (node == null) return;
+    inorder(node.left);
+    System.out.print(node.data + " ");
+    inorder(node.right);
+}</code></pre>
+        </article>
+        <article class="card">
+          <h3>Complexity to say aloud</h3>
+          <ul class="compact-list"><li>Search / insert: <strong>O(h)</strong>, where h is tree height</li><li>Balanced tree: about <strong>O(log n)</strong></li><li>Skewed tree: worst case <strong>O(n)</strong></li><li>Traversal: <strong>O(n)</strong> time; recursion uses <strong>O(h)</strong> stack space</li></ul>
+          <p class="callout">A plain BST does not guarantee balance. Sorted insertions can turn it into a chain.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="problems" class="section shaded">
+      <div class="section-heading"><div><p class="eyebrow">02 · PRACTICE</p><h2>Two tree problems</h2></div><p>Try each one before opening the Java solution. Explain the base case and complexity.</p></div>
+      <div class="grid two">
+        <article class="card problem">
+          <div class="problem-top"><span class="tag">EASY</span><span class="time">~10 min</span></div>
+          <h3>Tree: Height of a Binary Tree</h3>
+          <p>Return the height measured in <strong>edges</strong> from the root to its furthest leaf. A tree with one node has height 0.</p>
+          <div class="example"><span>Example</span><code>root: 4 → left 2 → left 1</code><strong>height = 2</strong></div>
+          <p class="hint"><strong>Hint:</strong> The longer child path determines the answer. What should an empty tree return?</p>
+          <details><summary>Show Java solution</summary><pre><code>int height(Node root) {
+    if (root == null) return -1;
+    return 1 + Math.max(height(root.left),
+                        height(root.right));
+}</code></pre><p>Returning -1 for an empty tree makes a leaf's height 0. Time: O(n). Stack: O(h).</p></details>
+          <a class="problem-link" href="https://www.hackerrank.com/challenges/tree-height-of-a-binary-tree/problem" target="_blank" rel="noreferrer">Open on HackerRank ↗</a>
+        </article>
+        <article class="card problem">
+          <div class="problem-top"><span class="tag">EASY</span><span class="time">~15 min</span></div>
+          <h3>Tree: Level Order Traversal</h3>
+          <p>Visit and print every node level by level, moving left to right across each level. Use a <strong>queue</strong> (BFS).</p>
+          <div class="example"><span>Example</span><code>root 3; children 2, 5</code><strong>3 2 5</strong></div>
+          <p class="hint"><strong>Hint:</strong> Enqueue the root. Repeatedly remove one node, process it, then enqueue its children.</p>
+          <details><summary>Show Java solution</summary><pre><code>void levelOrder(Node root) {
+    if (root == null) return;
+    Queue&lt;Node&gt; queue = new ArrayDeque&lt;&gt;();
+    queue.offer(root);
+    while (!queue.isEmpty()) {
+        Node node = queue.poll();
+        System.out.print(node.data + " ");
+        if (node.left != null) queue.offer(node.left);
+        if (node.right != null) queue.offer(node.right);
+    }
+}</code></pre><p>Imports: <code>java.util.ArrayDeque</code> and <code>java.util.Queue</code>. Time: O(n); queue space: O(w), where w is maximum tree width.</p></details>
+          <a class="problem-link" href="https://www.hackerrank.com/challenges/tree-level-order-traversal/problem" target="_blank" rel="noreferrer">Open on HackerRank ↗</a>
+        </article>
+      </div>
+      <p class="source-note">These are HackerRank's classic tree challenges. Practice in its editor, then compare your approach with the solutions here.</p>
+    </section>
+
+    <section id="spring" class="section">
+      <div class="section-heading"><div><p class="eyebrow">03 · FRAMEWORK BASICS</p><h2>Spring Boot quick review</h2></div><p>Keep answers simple: define the idea, then give a small example.</p></div>
+      <div class="qa-list">
+        <details class="qa" open><summary>What does Spring Boot do?</summary><p>It makes Spring applications quicker to start by providing sensible auto-configuration, starter dependencies, and an embedded server. <code>@SpringBootApplication</code> combines configuration, component scanning, and auto-configuration.</p></details>
+        <details class="qa"><summary>What is dependency injection?</summary><p>Instead of constructing collaborators inside a class, the Spring container provides them. Constructor injection makes required dependencies clear and easy to test.</p></details>
+        <details class="qa"><summary>What is a bean? What do these annotations mean?</summary><p>A bean is an object managed by Spring. <code>@Component</code> marks a general bean; <code>@Service</code> describes business logic; <code>@Repository</code> describes data access; <code>@RestController</code> handles HTTP requests and returns response data.</p></details>
+        <details class="qa"><summary>How would you structure a small REST endpoint?</summary><p>Controller receives and validates the request, service applies business rules, repository reads or writes data. Use a DTO for the API request/response and return an appropriate status code.</p><pre><code>@RestController
+@RequestMapping("/greetings")
+class GreetingController {
+    @GetMapping
+    String hello() { return "Hello"; }
+}</code></pre></details>
+        <details class="qa"><summary>What does @Transactional do?</summary><p>It defines a transaction boundary so a group of database operations can commit together or roll back on failure. It is commonly placed on a service method.</p></details>
+      </div>
+      <div class="last-minute"><strong>Before you finish</strong><span>Trace one recursive call by hand · state your base case · name the data structure you chose · give time and space complexity.</span></div>
+    </section>
+    <footer class="footer"><span>Java Interview Sprint</span><a href="revision.html">Want more practice? Open the full Java + Spring Revision Lab →</a></footer>
+  </main>
+</body>
+</html>

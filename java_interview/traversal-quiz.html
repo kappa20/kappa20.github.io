@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which traversal?</title>
+<style>
+  body { margin:0; background:#f6f8f5; color:#1b2826; font:16px/1.6 system-ui,sans-serif; }
+  main { max-width:620px; margin:auto; padding:24px 16px; }
+  .card { background:#fff; border:1px solid #d9e2dc; border-radius:11px; padding:18px; }
+  .top { display:flex; justify-content:space-between; color:#65716d; }
+  .nums { font:700 22px ui-monospace,monospace; word-spacing:8px; margin:0 0 14px; }
+  button { font:inherit; border:1px solid #d9e2dc; border-radius:7px; padding:9px 16px; background:#fff; cursor:pointer; margin:0 6px 8px 0; }
+  button:disabled { cursor:default; color:#1b2826; }
+  button.right { background:#c9ead6; border-color:#17694f; font-weight:700; }
+  button.wrong { background:#fbd5d0; border-color:#a32b1f; }
+  button.main { background:#17694f; border-color:#17694f; color:#fff; font-weight:700; }
+  #why { background:#e8f4ed; border-radius:7px; padding:10px 14px; }
+  svg { width:100%; max-height:300px; }
+  line { stroke:#8aa598; stroke-width:2; }
+  circle { fill:#fff; stroke:#17694f; stroke-width:2; }
+  text { text-anchor:middle; dominant-baseline:central; font:700 14px ui-monospace,monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Which traversal was used?</h1>
+  <p>The numbers are inserted into a binary search tree from left to right. Look at the output and choose.</p>
+  <div class="card">
+    <div class="top"><span id="number"></span><span id="score"></span></div>
+    <div id="question">
+      <p>Input (insert order)</p><p class="nums" id="input"></p>
+      <p>Output</p><p class="nums" id="output"></p>
+      <div id="choices"></div>
+    </div>
+    <div id="after" hidden>
+      <p id="why" role="status"></p>
+      <svg id="tree" role="img" aria-label="The tree built from the input"></svg>
+      <button id="next" class="main">Next question →</button>
+    </div>
+  </div>
+</main>
+<script>
+const TOTAL = 10;
+const NAMES = ["preorder", "inorder", "postorder"];
+const RULES = {
+  preorder: "me, left, right. The first number of the output is the top of the tree.",
+  inorder: "left, me, right. In a binary search tree the output is sorted.",
+  postorder: "left, right, me. The last number of the output is the top of the tree."
+};
+const $ = id => document.getElementById(id);
+let number = 0, score = 0, answer, root;
+
+function insert(node, value) {
+  if (!node) return { value, left: null, right: null };
+  if (value <= node.value) node.left = insert(node.left, value);
+  else node.right = insert(node.right, value);
+  return node;
+}
+
+function walk(node, order, out = []) {
+  if (!node) return out;
+  if (order === "preorder") out.push(node.value);
+  walk(node.left, order, out);
+  if (order === "inorder") out.push(node.value);
+  walk(node.right, order, out);
+  if (order === "postorder") out.push(node.value);
+  return out;
+}
+
+function ask() {
+  let values, outputs;
+  do {
+    const set = new Set();
+    const size = 4 + Math.floor(Math.random() * 3);
+    while (set.size < size) set.add(1 + Math.floor(Math.random() * 30));
+    values = [...set];
+    root = values.reduce(insert, null);
+    outputs = NAMES.map(name => walk(root, name).join(" "));
+  } while (new Set(outputs).size < 3); // only one choice may be correct
+
+  answer = NAMES[Math.floor(Math.random() * 3)];
+  number++;
+  $("number").textContent = "Question " + number + " of " + TOTAL;
+  $("score").textContent = "Score: " + score;
+  $("input").textContent = values.join(" ");
+  $("output").textContent = outputs[NAMES.indexOf(answer)];
+  $("after").hidden = true;
+  $("choices").replaceChildren(...NAMES.map(name => {
+    const button = document.createElement("button");
+    button.textContent = name;
+    button.onclick = () => choose(button, name);
+    return button;
+  }));
+}
+
+function choose(picked, name) {
+  const correct = name === answer;
+  if (correct) score++;
+  [...$("choices").children].forEach(button => {
+    button.disabled = true;
+    if (button.textContent === answer) button.className = "right";
+  });
+  if (!correct) picked.className = "wrong";
+  $("score").textContent = "Score: " + score;
+  $("why").textContent = (correct ? "✅ Correct. " : "❌ Not this one. ") + "It is " + answer + ": " + RULES[answer] +
+    (number === TOTAL ? " Final score: " + score + " / " + TOTAL + "." : "");
+  $("next").textContent = number === TOTAL ? "Start again" : "Next question →";
+  draw();
+  $("after").hidden = false;
+}
+
+function draw() {
+  let column = 0, deepest = 0, lines = "", circles = "";
+  (function place(node, depth) {
+    if (!node) return;
+    place(node.left, depth + 1);
+    node.x = 30 + column++ * 56;
+    node.y = 26 + depth * 58;
+    deepest = Math.max(deepest, node.y);
+    place(node.right, depth + 1);
+    for (const child of [node.left, node.right])
+      if (child) lines += `<line x1="${node.x}" y1="${node.y}" x2="${child.x}" y2="${child.y}"/>`;
+    circles += `<circle cx="${node.x}" cy="${node.y}" r="18"/><text x="${node.x}" y="${node.y}">${node.value}</text>`;
+  })(root, 0);
+  $("tree").setAttribute("viewBox", `0 0 ${column * 56 + 4} ${deepest + 30}`);
+  $("tree").innerHTML = lines + circles;
+}
+
+$("next").onclick = () => {
+  if (number === TOTAL) number = score = 0;
+  ask();
+};
+
+ask();
+</script>
+</body>
+</html>
