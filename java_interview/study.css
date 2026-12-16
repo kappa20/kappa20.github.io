@@ -23,3 +23,4 @@ button.main{background:var(--ac);border-color:var(--ac);color:var(--card);font-w
 .choice.wrong{border-color:#d0493a;background:#d0493a33}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .mut{color:var(--mut);font-size:13.5px}
+[hidden]{display:none!important}
