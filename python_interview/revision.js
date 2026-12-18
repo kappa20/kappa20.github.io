@@ -62,7 +62,8 @@ function updateProgress() {
     const counts = lesson.slice(2).map((_, group) => groupCount(index, group));
     const sum = counts.reduce((a, b) => a + b, 0);
     total += sum;
-    lessonButtons[index].lastChild.textContent = sum === 6 ? "✓ 6/6" : sum + "/6";
+    const maximum = lesson.slice(2).reduce((total, group) => total + group.length, 0);
+    lessonButtons[index].lastChild.textContent = (sum === maximum ? "✓ " : "") + sum + "/" + maximum;
     if (index === lessonIndex) lessonButtons[index].setAttribute("aria-current", "step");
     else lessonButtons[index].removeAttribute("aria-current");
   });
@@ -91,7 +92,12 @@ function feedback(message, tone = "") {
 }
 
 function showQuiz(container, item) {
-  const [, options, explanation] = item;
+  const [, options, explanation, snippet] = item;
+  if (snippet) {
+    const pre = element("pre");
+    pre.append(element("code", snippet));
+    container.append(pre);
+  }
   const choices = element("div", undefined, "choices");
   const offset = (lessonIndex + itemIndex) % options.length;
   const buttons = [];
@@ -223,6 +229,8 @@ function render() {
   updateProgress();
   save();
 }
+
+byId("lesson-menu").querySelector("summary span").textContent = revisionLessons.length + " topics";
 
 revisionLessons.forEach(([title], index) => {
   const entry = button(undefined, () => {
