@@ -175,3 +175,417 @@ const revisionNotes = [
   "17-predict-and-fix-traps.md",
   "18-one-page-concepts-and-scenarios.md"
 ];
+
+// Append rather than insert to preserve existing lesson progress keys.
+revisionLessons.push([
+  "Advanced Python OOP",
+  "Predict real object behavior: shared state, method binding, MRO, equality, descriptors and backend design.",
+  [
+    [
+      "What is the type of a normally defined class Customer?",
+      [
+        "type",
+        "object",
+        "Customer"
+      ],
+      "A class is itself an object; its usual metaclass is type.",
+      "class Customer:\n    pass\n\nprint(type(Customer).__name__)"
+    ],
+    [
+      "What is printed?",
+      [
+        "[200] twice",
+        "[200] then []",
+        "[] twice"
+      ],
+      "Both instances resolve transactions to the same mutable class attribute.",
+      "class Wallet:\n    transactions = []\n\na = Wallet()\nb = Wallet()\na.transactions.append(200)\nprint(a.transactions, b.transactions)"
+    ],
+    [
+      "What is printed?",
+      [
+        "800 1000 1000",
+        "800 800 800",
+        "800 1000 800"
+      ],
+      "Integer subtraction produces a new value; assignment creates an instance attribute and shadows the class attribute.",
+      "class Wallet:\n    balance = 1000\n\na = Wallet()\nb = Wallet()\na.balance -= 200\nprint(a.balance, b.balance, Wallet.balance)"
+    ],
+    [
+      "What is printed?",
+      [
+        "[1] [2]",
+        "[1, 2] [1, 2]",
+        "[] [2]"
+      ],
+      "Reassigning b.items creates an instance attribute instead of mutating the list shared on the class.",
+      "class Basket:\n    items = []\n\na = Basket()\nb = Basket()\na.items.append(1)\nb.items = [2]\nprint(a.items, b.items)"
+    ],
+    [
+      "What is printed?",
+      [
+        "active",
+        "blocked",
+        "AttributeError"
+      ],
+      "Deleting the instance attribute exposes the inherited class attribute again.",
+      "class Customer:\n    status = 'active'\n\nc = Customer()\nc.status = 'blocked'\ndel c.status\nprint(c.status)"
+    ],
+    [
+      "What does a.__dict__ contain?",
+      [
+        "{'name': 'Anas'}",
+        "{'name': 'Anas', 'status': 'active'}",
+        "{}"
+      ],
+      "Normal class attributes are not copied into each instance dictionary.",
+      "class Customer:\n    status = 'active'\n    def __init__(self, name):\n        self.name = name\n\na = Customer('Anas')"
+    ],
+    [
+      "What is printed?",
+      [
+        "new followed by init",
+        "init followed by new",
+        "new only"
+      ],
+      "Normally __new__ returns the instance before __init__ sets its state.",
+      "class Customer:\n    def __new__(cls):\n        print('new')\n        return super().__new__(cls)\n    def __init__(self):\n        print('init')\n\nCustomer()"
+    ],
+    [
+      "What is printed?",
+      [
+        "42; init is skipped",
+        "init followed by 42",
+        "TypeError"
+      ],
+      "When __new__ returns an object that is not an instance of the requested class, that class's __init__ is not invoked.",
+      "class Customer:\n    def __new__(cls):\n        return 42\n    def __init__(self):\n        print('init')\n\nprint(Customer())"
+    ],
+    [
+      "Which call is equivalent to a.display() for a normal method?",
+      [
+        "Customer.display(a)",
+        "Customer.display()",
+        "a.display(a)"
+      ],
+      "A bound method supplies the instance as its first argument."
+    ],
+    [
+      "What is printed?",
+      [
+        "True True",
+        "False True",
+        "True False"
+      ],
+      "A bound method stores its instance in __self__ and the original function in __func__.",
+      "class Customer:\n    def display(self):\n        return 'hello'\n\na = Customer()\nm = a.display\nprint(m.__self__ is a, m.__func__ is Customer.display)"
+    ],
+    [
+      "Which class does the inherited classmethod receive as cls?",
+      [
+        "PremiumCustomer",
+        "Customer",
+        "type"
+      ],
+      "A classmethod binds to the class through which it is accessed, including a subclass.",
+      "class Customer:\n    @classmethod\n    def create(cls):\n        return cls()\n\nclass PremiumCustomer(Customer):\n    pass\n\nprint(type(PremiumCustomer.create()).__name__)"
+    ],
+    [
+      "Which method has no automatically supplied self or cls?",
+      [
+        "@staticmethod",
+        "@classmethod",
+        "An ordinary instance method"
+      ],
+      "A staticmethod does not bind an implicit instance or class."
+    ],
+    [
+      "What is printed?",
+      [
+        "D B C A",
+        "D B A C",
+        "D B A"
+      ],
+      "Cooperative super() follows D's MRO, so B delegates to C rather than directly to A.",
+      "class A:\n    def run(self): print('A')\nclass B(A):\n    def run(self):\n        print('B')\n        super().run()\nclass C(A):\n    def run(self):\n        print('C')\n        super().run()\nclass D(B, C):\n    def run(self):\n        print('D')\n        super().run()\nD().run()"
+    ],
+    [
+      "What is the purpose of double-leading underscores in __balance?",
+      [
+        "Name mangling to reduce accidental subclass conflicts",
+        "Strict access control that cannot be bypassed",
+        "Making the attribute static"
+      ],
+      "Python normally rewrites __balance to a name such as _Wallet__balance. It is not a security boundary."
+    ],
+    [
+      "What is printed?",
+      [
+        "100",
+        "999",
+        "AttributeError"
+      ],
+      "A property is a data descriptor; it takes priority over an entry of the same name in the instance dictionary.",
+      "class Wallet:\n    @property\n    def balance(self):\n        return 100\n\nw = Wallet()\nw.__dict__['balance'] = 999\nprint(w.balance)"
+    ],
+    [
+      "What happens here?",
+      [
+        "TypeError",
+        "True",
+        "False"
+      ],
+      "Defining __eq__ without defining __hash__ normally makes the class unhashable, avoiding unsafe hash semantics.",
+      "class Customer:\n    def __eq__(self, other):\n        return isinstance(other, Customer)\n\nhash(Customer())"
+    ],
+    [
+      "Which rule must a hashable Customer obey?",
+      [
+        "If a == b, hash(a) == hash(b)",
+        "If a != b, their hashes must differ",
+        "If hash(a) == hash(b), a == b"
+      ],
+      "Hash collisions are permitted. Equal hashable objects must have equal hashes."
+    ],
+    [
+      "What is wrong with this implementation?",
+      [
+        "Equal customers can have different hashes",
+        "It is impossible to compare instances",
+        "Sets never use __eq__"
+      ],
+      "Equality is based on id, so hashing name violates the equality/hash contract when names differ.",
+      "class Customer:\n    def __init__(self, customer_id, name):\n        self.customer_id = customer_id\n        self.name = name\n    def __eq__(self, other):\n        if not isinstance(other, Customer):\n            return NotImplemented\n        return self.customer_id == other.customer_id\n    def __hash__(self):\n        return hash(self.name)"
+    ],
+    [
+      "What should __eq__ return for an unsupported operand type?",
+      [
+        "NotImplemented",
+        "NotImplementedError",
+        "Always False"
+      ],
+      "Returning NotImplemented lets Python try the other operand's comparison implementation or its fallback."
+    ],
+    [
+      "What is printed?",
+      [
+        "[100]",
+        "FrozenInstanceError",
+        "TypeError"
+      ],
+      "A frozen dataclass prevents normal field reassignment, not mutation of the objects contained in fields.",
+      "from dataclasses import dataclass, field\n@dataclass(frozen=True)\nclass Wallet:\n    transactions: list = field(default_factory=list)\n\nw = Wallet()\nw.transactions.append(100)\nprint(w.transactions)"
+    ],
+    [
+      "When does __getattr__ normally execute?",
+      [
+        "When normal attribute lookup raises AttributeError",
+        "On every successful attribute access",
+        "Only when a class is defined"
+      ],
+      "__getattr__ is a fallback for missing attributes; __getattribute__ runs on normal instance attribute access."
+    ],
+    [
+      "What does this print?",
+      [
+        "fallback",
+        "AttributeError",
+        "None"
+      ],
+      "Normal lookup fails, so the __getattr__ hook supplies a fallback.",
+      "class Config:\n    def __getattr__(self, name):\n        return 'fallback'\n\nprint(Config().missing)"
+    ],
+    [
+      "What happens?",
+      [
+        "AttributeError",
+        "An extra field is added",
+        "The class is deleted"
+      ],
+      "With these slots and no instance dictionary, arbitrary new attributes cannot be set.",
+      "class Customer:\n    __slots__ = ('name',)\n\nc = Customer()\nc.age = 30"
+    ],
+    [
+      "What benefit does a Protocol offer a payment service?",
+      [
+        "Static structural typing: a compatible gateway need not inherit from the Protocol",
+        "Automatic payment retries",
+        "Automatic request validation at runtime"
+      ],
+      "A type checker can check the required methods without explicit inheritance; annotations alone do not enforce runtime validation."
+    ],
+    [
+      "Why is a mutable class-level request cache risky in a backend service?",
+      [
+        "Requests using the class in one process can share state unexpectedly",
+        "Python automatically locks every dictionary operation across transactions",
+        "Every request receives a deep copy"
+      ],
+      "Shared state can leak across requests or race. Use correctly scoped state and synchronize or externalize shared data when needed."
+    ],
+    [
+      "What is the better design for a service that supports multiple payment gateways?",
+      [
+        "Inject a gateway dependency that fulfills a clear interface",
+        "Inherit from every gateway simultaneously",
+        "Hardcode gateway credentials in the class"
+      ],
+      "Composition makes implementations replaceable and tests simpler."
+    ],
+    [
+      "What is printed?",
+      [
+        "True",
+        "False",
+        "TypeError"
+      ],
+      "Two different objects can compare equal under a custom equality method. Identity and equality answer different questions.",
+      "class Customer:\n    def __init__(self, customer_id):\n        self.customer_id = customer_id\n    def __eq__(self, other):\n        if not isinstance(other, Customer):\n            return NotImplemented\n        return self.customer_id == other.customer_id\n\na = Customer(101)\nb = Customer(101)\nprint(a == b and a is not b)"
+    ],
+    [
+      "What is printed?",
+      [
+        "patched",
+        "original",
+        "TypeError"
+      ],
+      "Normal methods are non-data descriptors, so an instance attribute with the same name shadows them.",
+      "class Service:\n    def run(self): return 'original'\n\ns = Service()\ns.run = lambda: 'patched'\nprint(s.run())"
+    ],
+    [
+      "What does a descriptor define to customize attribute reads?",
+      [
+        "__get__",
+        "__call__",
+        "__iter__"
+      ],
+      "The descriptor protocol allows a class attribute to control reads using __get__, and optionally writes or deletion."
+    ],
+    [
+      "What is the biggest risk of using mutable fields involved in equality and hashing as dictionary keys?",
+      [
+        "Changing them can make an existing key unreachable by normal lookup",
+        "Dictionary keys are automatically copied",
+        "Python always rehashes all keys after mutation"
+      ],
+      "Hash-based collections assume a key's hash stays stable for its lifetime in the collection."
+    ]
+  ],
+  [
+    [
+      "How does a class attribute differ from an instance attribute?",
+      "A class attribute lives on the class and may be shared; an instance attribute lives on that object and can shadow an ordinary class attribute."
+    ],
+    [
+      "What is attribute shadowing?",
+      "An instance attribute of the same name can take precedence over an ordinary inherited attribute; data descriptors have higher priority."
+    ],
+    [
+      "What is the difference between __new__ and __init__?",
+      "__new__ creates or returns the instance. __init__ initializes an already created instance and must return None."
+    ],
+    [
+      "What is method binding?",
+      "Accessing a normal class function through an instance produces a bound method that automatically supplies the instance."
+    ],
+    [
+      "What is the difference between instance, class and static methods?",
+      "Instance methods receive self; classmethods receive cls; staticmethods receive no implicit instance or class."
+    ],
+    [
+      "What does super() do in multiple inheritance?",
+      "It searches after the defining class in the MRO of the actual object or class."
+    ],
+    [
+      "What is name mangling?",
+      "Changing names such as __balance to _Wallet__balance to reduce accidental naming conflicts; not strong privacy."
+    ],
+    [
+      "What is the equality/hash contract?",
+      "Equal hashable values must share a hash, and each key's hash must stay stable while used in a hash collection."
+    ],
+    [
+      "What is a data descriptor?",
+      "A descriptor with __set__ or __delete__; a readable data descriptor takes precedence over the instance dictionary. A property is a common example."
+    ],
+    [
+      "How do __getattribute__ and __getattr__ differ?",
+      "Normal attribute accesses go through __getattribute__; __getattr__ is a fallback if the ordinary lookup raises AttributeError."
+    ],
+    [
+      "What does __slots__ change?",
+      "It declares slot-backed attributes and may eliminate the instance dictionary and reduce memory, depending on the inheritance layout."
+    ],
+    [
+      "Why can composition be better than inheritance?",
+      "A service can depend on an interface and swap implementations without coupling itself to another object's inheritance hierarchy."
+    ]
+  ],
+  [
+    [
+      "Give every Wallet instance its own transaction list.",
+      "class Wallet:\n    def __init__(self):\n        ___.transactions = []",
+      [
+        "self"
+      ],
+      "Assign to the current instance."
+    ],
+    [
+      "Implement a classmethod alternate constructor.",
+      "class Customer:\n    def __init__(self, name):\n        self.name = name\n\n    @___\n    def from_name(cls, name):\n        return cls(name)",
+      [
+        "classmethod"
+      ],
+      "The class must be supplied automatically."
+    ],
+    [
+      "Return the correct new instance using a cooperative call.",
+      "class Customer:\n    def __new__(cls):\n        return ___",
+      [
+        "super().__new__(cls)"
+      ],
+      "The parent implementation allocates the object."
+    ],
+    [
+      "Access the original function associated with a bound method.",
+      "bound = customer.display\noriginal_function = ___",
+      [
+        "bound.__func__"
+      ],
+      "Inspect the underlying function using the bound method attribute."
+    ],
+    [
+      "Implement a hash consistent with equality based on an immutable customer ID.",
+      "def __hash__(self):\n    return hash(___)",
+      [
+        "self.customer_id"
+      ],
+      "Use the same stable field that equality compares."
+    ],
+    [
+      "Return the correct sentinel when equality cannot compare the other operand.",
+      "def __eq__(self, other):\n    if not isinstance(other, Customer):\n        return ___\n    return self.customer_id == other.customer_id",
+      [
+        "NotImplemented"
+      ],
+      "Return the sentinel, not an exception."
+    ],
+    [
+      "Expose balance as a managed read-only attribute.",
+      "class Wallet:\n    def __init__(self):\n        self._balance = 1000\n    @___\n    def balance(self):\n        return self._balance",
+      [
+        "property"
+      ],
+      "Attribute syntax should call the getter."
+    ],
+    [
+      "Give each dataclass its own list.",
+      "from dataclasses import dataclass, field\n@dataclass\nclass Wallet:\n    transactions: list = field(___=list)",
+      [
+        "default_factory"
+      ],
+      "Call the list constructor separately for every instance."
+    ]
+  ]
+]);
+revisionNotes.push('19-advanced-python-oop.md');
